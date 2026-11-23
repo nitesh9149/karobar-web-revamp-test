@@ -45,6 +45,9 @@ function getReportsStockDetail(params) {
         previous_total: props?.pageParam?.previous_total,
         ...params,
       },
+      // send arrays as repeated keys (exclude_type=a&exclude_type=b), the
+      // same shape the transactions list uses, not axios' `key[]=` default
+      paramsSerializer: { indexes: null },
     });
     return response.data;
   };

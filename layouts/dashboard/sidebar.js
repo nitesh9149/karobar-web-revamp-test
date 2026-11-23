@@ -37,6 +37,7 @@ import { useUserStore } from "@/stores/user";
 import { useFirebaseRemoteConfigCountryWise } from "@/hooks/use-firestore";
 import useFeatureWiseAppVersionChecker from "@/hooks/use-feature-wise-app-version-checker";
 import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
+import { useSalesPurchaseOrderEnabled } from "@/hooks/use-sales-purchase-order-enabled";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 
 const SIDEBAR_WIDTH = 260;
@@ -455,6 +456,37 @@ function useSidebarOptions() {
 
   const isShowDeliveryNoteMenu = isDeliveryNoteEnabled || hasDeliveryNotes;
 
+  // Like delivery notes, an order menu stays visible while the setting is off
+  // as long as orders already exist, so they can still be opened and converted.
+  const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
+
+  const { data: salesOrderData } = useInfiniteTransactions(
+    { type: "sales-order", page_size: 1 },
+    {
+      enabled:
+        !isSalesPurchaseOrderEnabled &&
+        !isPersonalFinance &&
+        isPermissionViewSale,
+    },
+  );
+
+  const { data: purchaseOrderData } = useInfiniteTransactions(
+    { type: "purchase-order", page_size: 1 },
+    {
+      enabled:
+        !isSalesPurchaseOrderEnabled &&
+        !isPersonalFinance &&
+        isPermissionViewPurchase,
+    },
+  );
+
+  const hasSalesOrders = (salesOrderData?.pages?.[0]?.count ?? 0) > 0;
+  const hasPurchaseOrders = (purchaseOrderData?.pages?.[0]?.count ?? 0) > 0;
+
+  const isShowSalesOrderMenu = isSalesPurchaseOrderEnabled || hasSalesOrders;
+  const isShowPurchaseOrderMenu =
+    isSalesPurchaseOrderEnabled || hasPurchaseOrders;
+
   const isShowReportsMenu =
     isPermissionViewBusinessStatusReports ||
     isPermissionViewIncomeExpenseReports ||
@@ -731,10 +763,12 @@ function useSidebarOptions() {
                       href: "/delivery-note",
                     }
                   : null,
-                {
-                  title: "salesOrder",
-                  href: "/sales-order",
-                },
+                isShowSalesOrderMenu
+                  ? {
+                      title: "salesOrder",
+                      href: "/sales-order",
+                    }
+                  : null,
               ],
             },
         isPersonalFinance || !isPermissionViewPurchase
@@ -813,10 +847,12 @@ function useSidebarOptions() {
                   title: "purchaseReturn",
                   href: "/purchase-return",
                 },
-                {
-                  title: "purchaseOrder",
-                  href: "/purchase-order",
-                },
+                isShowPurchaseOrderMenu
+                  ? {
+                      title: "purchaseOrder",
+                      href: "/purchase-order",
+                    }
+                  : null,
               ],
             },
         !isPermissionViewIncomeExpense

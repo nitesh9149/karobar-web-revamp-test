@@ -147,6 +147,7 @@ interface CreateEditInvoiceFormProps {
   showRoundoffSection?: boolean;
   isConvertToSale?: boolean;
   isConvertToPurchase?: boolean;
+  isConvertToSalesOrder?: boolean;
   convertFromType?: string;
 }
 
@@ -162,15 +163,17 @@ function CreateEditInvoiceForm({
   showRoundoffSection = false,
   isConvertToSale = false,
   isConvertToPurchase = false,
+  isConvertToSalesOrder = false,
   convertFromType,
 }: CreateEditInvoiceFormProps) {
   const router = useRouter();
   const hasTransactionIdxInParam = Boolean(router.query.transaction);
   const { toast } = useToast();
   const { t } = useTranslation();
-  // Either conversion (order/quotation → invoice) shares the same prefill resets
-  // and "new document" cosmetics.
-  const isConvertMode = isConvertToSale || isConvertToPurchase;
+  // Every conversion (order/quotation → invoice, quotation → sales order)
+  // shares the same prefill resets and "new document" cosmetics.
+  const isConvertMode =
+    isConvertToSale || isConvertToPurchase || isConvertToSalesOrder;
   // Aliased at render time (not module scope) to avoid a circular-import TDZ:
   // parties-combobox imports INVOICE_TYPE_TITLE_CASH from this module.
   const PartiesCombobox: any = PartiesComboboxBase;
@@ -212,16 +215,27 @@ function CreateEditInvoiceForm({
   // a delivery note only records what was handed over, nothing is paid on it
   const isDeliveryNote = type === "delivery-note";
   // the documents that say where goods go, so they collect shipping details
-  const canAddShippingDetails =
+  // (a purchase order is shipped by the supplier, so it collects none)
+  const canAddShippingDetails = isDeliveryNote || isSalesOrder;
+  // documents that cannot be saved without at least one billing item
+  const requiresBillingItems =
+    isDeliveryNote || isSalesOrder || isPurchaseOrder;
+  // documents whose due date is shown by default, independent of the
+  // amount, cash sale or received-amount state
+  const isDueDateAlwaysShown =
     isDeliveryNote || isSalesOrder || isPurchaseOrder;
 
   const dueDates = useDueDates();
 
+  // the types with their own prefix settings (see the prefix links in
+  // transaction settings)
   const showPerfixSelect =
     type === "sale" ||
     type === "sale-return" ||
     type === "estimate" ||
-    type === "delivery-note";
+    type === "delivery-note" ||
+    isSalesOrder ||
+    isPurchaseOrder;
 
   const {
     inventorySettings,
@@ -427,15 +441,17 @@ function CreateEditInvoiceForm({
   const isTotalAmountDisabled =
     invoiceItems.length > 0 && hasAnyBillingItemQuantityOrRate ? true : false;
 
-  // A delivery note carries no amount, so it needs at least one billing item
-  // with a selected item and quantity before it can be saved.
+  // Delivery notes and sales/purchase orders need at least one billing item
+  // with a selected item and quantity before they can be saved.
   const hasFilledBillingItem = invoiceItems.some(
     (billingItem) => billingItem.name?.idx && Number(billingItem.quantity),
   );
 
-  const isDeliveryNoteSaveDisabled = isDeliveryNote && !hasFilledBillingItem;
+  const isSaveDisabledWithoutBillingItems =
+    requiresBillingItems && !hasFilledBillingItem;
 
-  const showGenerateInvoiceMenu = !editMode && !isDeliveryNoteSaveDisabled;
+  const showGenerateInvoiceMenu =
+    !editMode && !isSaveDisabledWithoutBillingItems;
 
   const watchTotalAmount = form.watch("totalAmount");
 
@@ -550,8 +566,8 @@ function CreateEditInvoiceForm({
       }
     }
     // Clearing the due date once nothing is outstanding is payment logic, so it
-    // does not apply to a delivery note — its date stands on its own.
-    if (!totalAmountSum && !isDeliveryNote) {
+    // does not apply to delivery notes and orders — their date stands on its own.
+    if (!totalAmountSum && !isDueDateAlwaysShown) {
       setDueDays("none");
       setValue("dueDate", "");
     }
@@ -579,7 +595,7 @@ function CreateEditInvoiceForm({
     watchreceivedAmount,
     isOnCash,
     totalAmountSum,
-    isDeliveryNote,
+    isDueDateAlwaysShown,
   ]);
 
   const showAdditionalDetails = invoiceItems?.some(
@@ -609,10 +625,15 @@ function CreateEditInvoiceForm({
     }
   }, [prevSerialNumber, setValue, editMode, isConvertMode]);
 
-  // Neither a quotation nor a delivery note is a cash sale, so the setting must
-  // not steal the initial focus from the party select on those types.
+  // None of a quotation, delivery note or sales/purchase order is a cash sale
+  // (the party select doesn't even offer cash on them), so the setting must not
+  // steal the initial focus from the party select on those types.
   const isCashSaleByDefault =
-    transactionSettings.setCashSaleByDefault && !isQuotation && !isDeliveryNote;
+    transactionSettings.setCashSaleByDefault &&
+    !isQuotation &&
+    !isDeliveryNote &&
+    !isSalesOrder &&
+    !isPurchaseOrder;
 
   const enableAutoFocusOnParty =
     !editMode &&
@@ -1089,7 +1110,7 @@ function CreateEditInvoiceForm({
       }
     });
 
-    if (billingItemsError || (isDeliveryNote && !isBillingItems.length)) {
+    if (billingItemsError || (requiresBillingItems && !isBillingItems.length)) {
       toast({
         intent: "destructiveOutline",
         title: t("plzFillAllBillingItemDetails"),
@@ -1230,14 +1251,17 @@ function CreateEditInvoiceForm({
       (value) => String(value ?? "").trim(),
     );
 
-    const shippingDetails = hasShippingDetails
-      ? {
-          shipping_address: enteredShippingDetails.shippingAddress ?? "",
-          vehicle_number: enteredShippingDetails.vehicleNumber ?? "",
-          driver_name: enteredShippingDetails.driverName ?? "",
-          contact_number: enteredShippingDetails.contactNumber ?? "",
-        }
-      : null;
+    // A purchase order never sends shipping details, even ones carried over by
+    // a duplicate or saved before the section was removed from it.
+    const shippingDetails =
+      hasShippingDetails && !isPurchaseOrder
+        ? {
+            shipping_address: enteredShippingDetails.shippingAddress ?? "",
+            vehicle_number: enteredShippingDetails.vehicleNumber ?? "",
+            driver_name: enteredShippingDetails.driverName ?? "",
+            contact_number: enteredShippingDetails.contactNumber ?? "",
+          }
+        : null;
 
     const concatenatedSerialNumber = isManualInvoiceNumber
       ? getHiddenInvoiceNumber()
@@ -1363,7 +1387,13 @@ function CreateEditInvoiceForm({
           createOrUpdateDeliveryNoteMutation.mutate(formData);
           break;
         case "sales-order":
-          createOrUpdateSalesOrderMutation.mutate(formData);
+          // Converting a quotation patches the quotation itself into a sales
+          // order, so it goes to the quotation endpoint.
+          if (isConvertToSalesOrder) {
+            createOrUpdateQuotationMutation.mutate(formData);
+          } else {
+            createOrUpdateSalesOrderMutation.mutate(formData);
+          }
           break;
         case "purchase-order":
           createOrUpdatePurchaseOrderMutation.mutate(formData);
@@ -1400,7 +1430,7 @@ function CreateEditInvoiceForm({
   }
 
   const isShowDueDate =
-    isDeliveryNote ||
+    isDueDateAlwaysShown ||
     (editMode && !isConvertMode && transactionDetail?.due_date
       ? true
       : totalAmountSum > 0 &&
@@ -2474,7 +2504,7 @@ function CreateEditInvoiceForm({
               <Fragment>
                 <ButtonWithLoader
                   disabledAndLoading={!saveAndAddNewMode && invoicePending}
-                  disabled={isDeliveryNoteSaveDisabled}
+                  disabled={isSaveDisabledWithoutBillingItems}
                   ref={submitBtnRef}
                   onClick={() => {
                     setSaveAndAddNewMode(false);
@@ -2491,9 +2521,11 @@ function CreateEditInvoiceForm({
                       ? "convertToSale"
                       : isConvertToPurchase
                         ? "convertToPurchase"
-                        : editMode
-                          ? "update"
-                          : "save",
+                        : isConvertToSalesOrder
+                          ? "convertToSalesOrder"
+                          : editMode
+                            ? "update"
+                            : "save",
                   )}{" "}
                   {!isConvertMode && t(INVOICE_TYPE_TITLE[type])}
                 </ButtonWithLoader>
@@ -2531,7 +2563,7 @@ function CreateEditInvoiceForm({
           {!editMode && (
             <ButtonWithLoader
               disabledAndLoading={saveAndAddNewMode && invoicePending}
-              disabled={isDeliveryNoteSaveDisabled}
+              disabled={isSaveDisabledWithoutBillingItems}
               className="-order-1"
               intent="outline"
               onClick={() => {

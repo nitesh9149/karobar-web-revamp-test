@@ -28,7 +28,7 @@ export default function ConvertToSalesOrderPage() {
 
   const prevSerialNumber = useIncrementSerialNumber({
     data: serialNumbers,
-    type: "sale",
+    type: "sales-order",
   });
 
   const router = useRouter();
@@ -45,10 +45,12 @@ export default function ConvertToSalesOrderPage() {
 
   const { showBoundary } = useErrorBoundary();
 
+  // "sales-order" is allowed so the page does not 404 on the refetch that
+  // follows a successful conversion, when the record has already become one.
   if (
     transactionDetail?.type &&
     transactionDetail?.type !== "estimate" &&
-    transactionDetail?.type !== "sale"
+    transactionDetail?.type !== "sales-order"
   ) {
     showBoundary({
       response: {
@@ -83,8 +85,8 @@ export default function ConvertToSalesOrderPage() {
             <InvoiceLoadingSkeleton />
           ) : (
             <CreateEditInvoiceForm
-              type="sale"
-              isConvertToSale={true}
+              type="sales-order"
+              isConvertToSalesOrder={true}
               editMode={true}
               transactionDetail={transactionDetail}
               prevSerialNumber={prevSerialNumber}

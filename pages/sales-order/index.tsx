@@ -1,16 +1,13 @@
 import { useDateRangeFilter } from "@/components/date-range-filter";
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
-import {
-  Filter,
-  sortByOptions,
-  statusOptions,
-} from "@/components/sales/sales-order/filter";
+import { Filter, sortByOptions } from "@/components/sales/sales-order/filter";
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import SalesOrderPageActions from "@/components/sales/sales-order/sales-order-page-actions";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useSalesPurchaseOrderEnabled } from "@/hooks/use-sales-purchase-order-enabled";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useTranslation } from "@/lib/next-i18next";
@@ -22,11 +19,11 @@ export default function SalesOrderPage() {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [status, setStatus] = useState(statusOptions[0].value);
   const [selectedDate, setSelectedDate] = useDateRangeFilter();
 
   const debouncedSearchValue = useDebounce(searchTerm);
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+  const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
 
   const { data, isLoading, hasNextPage, fetchNextPage } =
     useInfiniteTransactions({
@@ -36,7 +33,6 @@ export default function SalesOrderPage() {
       search: debouncedSearchValue,
       start_date: formatDateToISOWithTime(selectedDate?.from),
       end_date: formatDateToISOWithTime(selectedDate?.to, false),
-      invoice_status: status === statusOptions[0].value ? "" : status,
     });
 
   const salesOrders = data?.pages.flatMap((page) => page.results);
@@ -49,7 +45,6 @@ export default function SalesOrderPage() {
     !salesOrders?.length &&
     !debouncedSearchValue &&
     sortBy === sortByOptions[0].value &&
-    status === statusOptions[0].value &&
     !selectedDate.from &&
     !selectedDate.to;
 
@@ -62,7 +57,11 @@ export default function SalesOrderPage() {
           title="createFirstSalesOrder"
           description="clickToCreateSalesOrder"
           linkTitle="createNewSalesOrder"
-          link={isPermissionCreateSale ? "/sales-order/create" : ""}
+          link={
+            isPermissionCreateSale && isSalesPurchaseOrderEnabled
+              ? "/sales-order/create"
+              : ""
+          }
         />
       </>
     );
@@ -87,8 +86,6 @@ export default function SalesOrderPage() {
             setSelectedDate={setSelectedDate}
             sortBy={sortBy}
             setSortBy={setSortBy}
-            status={status}
-            setStatus={setStatus}
           />
           <SalesTable
             type={TRANSACTION_TYPE.salesOrder}

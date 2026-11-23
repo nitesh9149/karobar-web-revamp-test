@@ -108,6 +108,7 @@ import { useDeleteDeliveryNote } from "@/features/delivery-note/queries-mutation
 import { useDeleteSalesOrder } from "@/features/sales-order/queries-mutations";
 import { useDeletePurchaseOrder } from "@/features/purchase-order/queries-mutations";
 import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
+import { useSalesPurchaseOrderEnabled } from "@/hooks/use-sales-purchase-order-enabled";
 import { BALANCE_CLASSNAME_MAPPINGS } from "@/features/parties/constants";
 import { getPartyStatus } from "@/features/parties/utils";
 import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-card";
@@ -284,6 +285,12 @@ const SalesTableRow = ({ sale, isQuotation, isOrder, isDeliveryNote }) => {
 
   const isSalesOrder = type === "sales-order";
   const isPurchaseOrder = type === "purchase-order";
+
+  // Same for orders while the sales/purchase order setting is off.
+  const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
+  const isOrderCreateBlocked =
+    (isSalesOrder || isPurchaseOrder) && !isSalesPurchaseOrderEnabled;
+
   const invoiceNo = manual_number || number;
   return (
     <>
@@ -409,7 +416,9 @@ const SalesTableRow = ({ sale, isQuotation, isOrder, isDeliveryNote }) => {
               <SalesTableActions
                 idx={idx}
                 type={type}
-                disableCreate={isDeliveryNoteCreateBlocked}
+                disableCreate={
+                  isDeliveryNoteCreateBlocked || isOrderCreateBlocked
+                }
               >
                 <IconButton
                   label="More Actions"
@@ -501,6 +510,11 @@ const SalesDialogContent = ({
   const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
   // While the delivery note setting is off, only raising a new note is blocked.
   const isDeliveryNoteCreateBlocked = isDeliveryNote && !isDeliveryNoteEnabled;
+
+  // Likewise for orders while the sales/purchase order setting is off.
+  const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
+  const isOrderCreateBlocked =
+    (isSalesOrder || isPurchaseOrder) && !isSalesPurchaseOrderEnabled;
 
   const isSaleGroup =
     type === "sale" ||
@@ -623,7 +637,7 @@ const SalesDialogContent = ({
   // one still carries them (for "generate delivery note pdf") but doesn't show
   // them.
   const shippingDetailLines =
-    isDeliveryNote || isSalesOrder || isPurchaseOrder
+    isDeliveryNote || isSalesOrder
       ? getShippingDetailLines(invoiceDetails)
       : null;
 
@@ -1081,7 +1095,7 @@ const SalesDialogContent = ({
                       </DropdownMenuItem>
                     )}
 
-                    {!isDeliveryNoteCreateBlocked && (
+                    {!isDeliveryNoteCreateBlocked && !isOrderCreateBlocked && (
                       <DropdownMenuItem
                         onSelect={() =>
                           router.push({

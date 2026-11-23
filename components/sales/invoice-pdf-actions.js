@@ -13,6 +13,7 @@ import {
   EditIcon,
   FileCopyIcon,
   SalesIcon,
+  SalesOrderIcon,
   SettingsIcon,
   ShareIcon,
   ShoppingCartIcon,
@@ -52,6 +53,7 @@ import {
 } from "./create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
+import { useSalesPurchaseOrderEnabled } from "@/hooks/use-sales-purchase-order-enabled";
 import { useTranslation } from "next-i18next";
 
 const InvoicePdfActions = ({
@@ -94,6 +96,14 @@ const InvoicePdfActions = ({
   // new note is blocked, which from this menu means Duplicate.
   const isDeliveryNoteCreateBlocked = isDeliveryNote && !isDeliveryNoteEnabled;
 
+  // Same for orders: while the sales/purchase order setting is off, existing
+  // orders stay editable, convertible and deletable. Only raising a new order
+  // is blocked — Duplicate on an order, and Convert to Sales Order on a
+  // quotation.
+  const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
+  const isOrderCreateBlocked =
+    (isSalesOrder || isPurchaseOrder) && !isSalesPurchaseOrderEnabled;
+
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
 
   const isPermissionEditSaleOrPurchase =
@@ -104,9 +114,12 @@ const InvoicePdfActions = ({
 
   const isSaleOrPurchase = type === "sale" || type === "purchase";
 
+  const hasCreatePermission = useStaffPermissionCheck(createPermissionKey);
+
   const isPermissionCreateSaleOrPurchase =
-    useStaffPermissionCheck(createPermissionKey) &&
-    !isDeliveryNoteCreateBlocked;
+    hasCreatePermission &&
+    !isDeliveryNoteCreateBlocked &&
+    !isOrderCreateBlocked;
 
   const isSaleOrPurchaseOrEstimate =
     type === "sale" ||
@@ -205,6 +218,23 @@ const InvoicePdfActions = ({
                 </DropdownMenuItem>
               )}
 
+              {isQuotation &&
+                isPermissionCreateSale &&
+                isSalesPurchaseOrderEnabled && (
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      router.push({
+                        pathname: `/quotations/convert-to-sales-order/${invoiceDetails?.idx}`,
+                      })
+                    }
+                  >
+                    <DropdownMenuIcon>
+                      <SalesOrderIcon />
+                    </DropdownMenuIcon>
+                    {t("convertToSalesOrder")}
+                  </DropdownMenuItem>
+                )}
+
               {isDeliveryNote && isPermissionCreateSale && (
                 <DropdownMenuItem
                   onSelect={() =>
@@ -220,7 +250,7 @@ const InvoicePdfActions = ({
                 </DropdownMenuItem>
               )}
 
-              {convertOrderLink && isPermissionCreateSaleOrPurchase && (
+              {convertOrderLink && hasCreatePermission && (
                 <DropdownMenuItem
                   onSelect={() => router.push(convertOrderLink)}
                 >

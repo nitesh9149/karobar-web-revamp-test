@@ -328,6 +328,14 @@ function PartyTransactionRow({
     used_amount,
   );
 
+  // An order has no paid / unpaid status; it shows what is still due after
+  // its advance, or nothing once fully paid.
+  const isOrder =
+    type === TRANSACTION_TYPE.salesOrder ||
+    type === TRANSACTION_TYPE.purchaseOrder;
+  const orderDueAmount =
+    Math.abs(Number(total_amount) || 0) - Math.abs(Number(used_amount) || 0);
+
   const viewPermissionKey =
     transaction?.type === "sale" ||
     transaction?.type === "sale-return" ||
@@ -383,6 +391,14 @@ function PartyTransactionRow({
             TRANSACTION_TYPE.deliveryNote,
           ].includes(type) ? (
             TABLE_FALLBACK_TEXT
+          ) : isOrder ? (
+            orderDueAmount > 0 ? (
+              <BodyXs>
+                {`${currencyFormatter(orderDueAmount)} ${t("due")}`}
+              </BodyXs>
+            ) : (
+              TABLE_FALLBACK_TEXT
+            )
           ) : (
             <div className="space-y-1.5">
               <Badge
@@ -589,7 +605,8 @@ function getFilterByOptions(isPartyWiseExpenseEnabled) {
       ? [{ label: "expense", value: TRANSACTION_TYPE.expense }]
       : []),
     { label: "quotation", value: "estimate" },
-    { label: "salesOrder", value: "sales-order" },
+    { label: "salesOrder", value: TRANSACTION_TYPE.salesOrder },
+    { label: "purchaseOrder", value: TRANSACTION_TYPE.purchaseOrder },
     { label: "deliveryNote", value: TRANSACTION_TYPE.deliveryNote },
     { label: "addBalance", value: TRANSACTION_TYPE.addBalance },
     { label: "reduceBalance", value: TRANSACTION_TYPE.reduceBalance },
