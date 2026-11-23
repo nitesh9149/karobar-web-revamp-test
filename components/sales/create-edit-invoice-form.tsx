@@ -1187,7 +1187,11 @@ function CreateEditInvoiceForm({
         discountAmount,
         secondaryUnit,
       } = billingItem;
-      const hasItemTax = taxPercent !== NO_ITEM_TAX && !!taxPercent;
+      // with item-wise tax off no row is taxed, so none sends tax fields
+      const hasItemTax =
+        !!inventorySettings?.itemWiseTax &&
+        taxPercent !== NO_ITEM_TAX &&
+        !!taxPercent;
       // the tax settings key each name by its rate, while the schema has
       // already turned the row's rate into a number
       const taxRateEntry = taxRate?.find(
