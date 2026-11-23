@@ -14,9 +14,17 @@ import { useTranslation } from "next-i18next";
 import { LanguageSelect } from "@/components/language-select";
 import RegionImage from "@/components/region-image";
 import { LoginViaApple, LoginViaGoogle } from "./social-sign-in";
+import { SupportAgentIcon } from "@/components/icons";
+import { LoginContactSupportDialog } from "./login-contact-support-dialog";
+import { useRouter } from "next/router";
+import { LOGIN_METHOD_QUERY_PARAM, PHONE_LOGIN_METHOD } from "@/data/constants";
 
 function OnboardingFlow() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const showPhoneLogin =
+    region.hasPhoneLogin ||
+    router.query[LOGIN_METHOD_QUERY_PARAM] === PHONE_LOGIN_METHOD;
   const [step, setStep] = useState(0);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [country, setCountry] = useState(region.defaultCountry);
@@ -62,7 +70,7 @@ function OnboardingFlow() {
                 </BodyLg>
               </div>
               <div className="space-y-8">
-                {region.hasPhoneLogin && (
+                {showPhoneLogin && (
                   <Fragment>
                     <LoginByPhoneNumberForm
                       country={country}
@@ -95,6 +103,23 @@ function OnboardingFlow() {
                     <LoginViaQrCode />
                   </li>
                 </ul>
+
+                {region.showLoginContactSupport && (
+                  <div className="flex items-center justify-center gap-2 text-16 text-default-secondary">
+                    <SupportAgentIcon className="shrink-0" />
+                    <span>
+                      {t("havingTroubleLoggingIn")}{" "}
+                      <LoginContactSupportDialog>
+                        <button
+                          type="button"
+                          className="font-semibold text-default hover:underline"
+                        >
+                          {t("contactSupport")}
+                        </button>
+                      </LoginContactSupportDialog>
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -1970,5 +1970,7 @@
   "totalTaxAmount": "Total Tax Amount",
   "createFirstPurchaseOrder": "Create your first purchase order",
   "clickToCreatePurchaseOrder": "Click on the Create New Purchase Order button and start managing your transactions.",
-  "createNewPurchaseOrder": "Create New Purchase Order"
+  "createNewPurchaseOrder": "Create New Purchase Order",
+  "havingTroubleLoggingIn": "Having trouble logging in?",
+  "connectUsOn": "Connect us on"
 }

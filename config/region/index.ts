@@ -30,6 +30,7 @@ class Region {
   enableAccountDeletion: boolean;
   pdfFontName: string;
   enableReferAndEarnOrWin: boolean;
+  showLoginContactSupport: boolean;
   enablePartyWiseExpenseAndVat: boolean;
 
   constructor({
@@ -55,6 +56,7 @@ class Region {
     enableAccountDeletion,
     pdfFontName,
     enableReferAndEarnOrWin,
+    showLoginContactSupport,
     enablePartyWiseExpenseAndVat,
   }: {
     appName: string;
@@ -79,6 +81,7 @@ class Region {
     enableAccountDeletion: boolean;
     pdfFontName: string;
     enableReferAndEarnOrWin: boolean;
+    showLoginContactSupport?: boolean;
     enablePartyWiseExpenseAndVat: boolean;
   }) {
     this.appName = appName;
@@ -102,6 +105,7 @@ class Region {
     this.enableAccountDeletion = enableAccountDeletion;
     this.pdfFontName = pdfFontName;
     this.enableReferAndEarnOrWin = enableReferAndEarnOrWin;
+    this.showLoginContactSupport = showLoginContactSupport ?? false;
     this.enablePartyWiseExpenseAndVat = enablePartyWiseExpenseAndVat;
   }
 
@@ -231,12 +235,13 @@ const REGIONS: Record<string, Region> = {
     dateFormat: DateFormatEnum.ddmmyyyy,
     timeFormat: TimeFormatEnum.twelveHour,
     numberFormat: NumberFormatEnum.international,
-    hasPhoneLogin: true,
+    hasPhoneLogin: false,
     hasSocialLogin: true,
     enableMultiBusiness: true,
     enableMultiStaff: true,
     enableAccountDeletion: true,
     enableReferAndEarnOrWin: false,
+    showLoginContactSupport: true,
     enablePartyWiseExpenseAndVat: false,
   }),
 };
