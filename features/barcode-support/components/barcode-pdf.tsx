@@ -11,7 +11,6 @@ import {
   Svg,
   Rect,
   G,
-  Text as SvgText,
 } from "@react-pdf/renderer";
 
 // A4 dimensions in points
@@ -86,6 +85,49 @@ const BarcodeBars = ({
     </G>
   );
 };
+
+// Ascender of each PDF font as a fraction of the font size: react-pdf puts a
+// <Text>'s baseline this far below the top of its box
+const PDF_FONT_ASCENT: Record<string, number> = {
+  inter: 0.969,
+  notoSans: 1.069,
+  hindSiliguri: 1.116,
+};
+const fontAscent = PDF_FONT_ASCENT[region.pdfFontName] ?? 1;
+
+// One line of label text, centred across `width`, with its baseline at
+// `baselineY`. Label text used to be SVG <Text>, but Safari's PDF engine
+// drops react-pdf's SVG text when printing, while regular <Text> prints fine.
+const LabelText = ({
+  children,
+  width,
+  baselineY,
+  fontSize,
+  fontWeight,
+}: {
+  children: React.ReactNode;
+  width: number;
+  baselineY: number;
+  fontSize: number;
+  fontWeight: number;
+}) => (
+  <Text
+    style={{
+      position: "absolute",
+      left: 0,
+      top: baselineY - fontSize * fontAscent,
+      width,
+      fontSize,
+      fontWeight,
+      lineHeight: 1,
+      textAlign: "center",
+      maxLines: 1,
+      textOverflow: "ellipsis",
+    }}
+  >
+    {children}
+  </Text>
+);
 
 // Gap between the two columns of a 2-across label-printer roll
 export const TWO_LABEL_COLUMN_GAP_MM = 5;
@@ -420,7 +462,8 @@ const BarcodePdf = () => {
                       barcode: 10 * config.fontScale,
                     };
 
-                    // For label printers: render everything as SVG for crisp output
+                    // For label printers: bars as SVG, text placed by
+                    // explicit baselines on top of them
                     if (isLabelPrinter) {
                       const priceText = [
                         includeMRP
@@ -488,85 +531,79 @@ const BarcodePdf = () => {
                             padding: config.padding,
                           }}
                         >
-                          <Svg
-                            viewBox={`0 0 ${labelWidth} ${labelHeight}`}
-                            style={{ width: labelWidth, height: labelHeight }}
+                          {/* Unpadded box so the absolute text offsets are
+                              measured from the same origin as the bars */}
+                          <View
+                            style={{
+                              position: "relative",
+                              width: labelWidth,
+                              height: labelHeight,
+                            }}
                           >
+                            {/* Barcode bars */}
+                            <Svg
+                              viewBox={`0 0 ${labelWidth} ${labelHeight}`}
+                              style={{ width: labelWidth, height: labelHeight }}
+                            >
+                              {item.barcodeEncoding && (
+                                <BarcodeBars
+                                  encoding={item.barcodeEncoding}
+                                  availableWidth={labelWidth}
+                                  y={barcodeY}
+                                  height={barcodeHeight}
+                                  edgeMargin={config.padding}
+                                />
+                              )}
+                            </Svg>
+
                             {/* Business Name */}
                             {includeBusinessName && business?.name && (
-                              <SvgText
-                                x={labelWidth / 2}
-                                y={businessY}
-                                textAnchor="middle"
-                                style={{
-                                  fontSize: fontSize.business,
-                                  fontFamily: region.pdfFontName,
-                                  fontWeight: 600,
-                                }}
+                              <LabelText
+                                width={labelWidth}
+                                baselineY={businessY}
+                                fontSize={fontSize.business}
+                                fontWeight={600}
                               >
                                 {business.name}
-                              </SvgText>
+                              </LabelText>
                             )}
 
                             {/* Item Name */}
                             {includeItemName && item?.name && (
-                              <SvgText
-                                x={labelWidth / 2}
-                                y={itemY}
-                                textAnchor="middle"
-                                style={{
-                                  fontSize: fontSize.item,
-                                  fontFamily: region.pdfFontName,
-                                  fontWeight: 700,
-                                }}
+                              <LabelText
+                                width={labelWidth}
+                                baselineY={itemY}
+                                fontSize={fontSize.item}
+                                fontWeight={700}
                               >
                                 {item.name}
-                              </SvgText>
+                              </LabelText>
                             )}
 
                             {/* Price Info */}
                             {priceText && (
-                              <SvgText
-                                x={labelWidth / 2}
-                                y={priceY}
-                                textAnchor="middle"
-                                style={{
-                                  fontSize: fontSize.price,
-                                  fontFamily: region.pdfFontName,
-                                  fontWeight: 600,
-                                }}
+                              <LabelText
+                                width={labelWidth}
+                                baselineY={priceY}
+                                fontSize={fontSize.price}
+                                fontWeight={600}
                               >
                                 {priceText}
-                              </SvgText>
-                            )}
-
-                            {/* Barcode bars */}
-                            {item.barcodeEncoding && (
-                              <BarcodeBars
-                                encoding={item.barcodeEncoding}
-                                availableWidth={labelWidth}
-                                y={barcodeY}
-                                height={barcodeHeight}
-                                edgeMargin={config.padding}
-                              />
+                              </LabelText>
                             )}
 
                             {/* Barcode Number */}
                             {item?.barcode && (
-                              <SvgText
-                                x={labelWidth / 2}
-                                y={barcodeNumberY}
-                                textAnchor="middle"
-                                style={{
-                                  fontSize: fontSize.barcode,
-                                  fontFamily: region.pdfFontName,
-                                  fontWeight: 700,
-                                }}
+                              <LabelText
+                                width={labelWidth}
+                                baselineY={barcodeNumberY}
+                                fontSize={fontSize.barcode}
+                                fontWeight={700}
                               >
                                 {item.barcode}
-                              </SvgText>
+                              </LabelText>
                             )}
-                          </Svg>
+                          </View>
                         </View>
                       );
                     }

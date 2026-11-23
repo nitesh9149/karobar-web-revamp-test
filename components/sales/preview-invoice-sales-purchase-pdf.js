@@ -76,12 +76,13 @@ const InfoTextCompact = ({ label, value, showValue = false }) => {
         justifyContent: "flex-start",
         alignItems: "flex-start",
         width: "33%",
+        paddingRight: 4 * scale,
       }}
     >
-      <View style={{ flexShrink: 0 }}>
+      <View style={{ flexShrink: 0, maxWidth: "55%", paddingRight: 3 * scale }}>
         <PDFBodySmCompact>{label}</PDFBodySmCompact>
       </View>
-      <View style={{ width: 85 * scale }}>
+      <View style={{ flex: 1 }}>
         <PDFBodyMdCompact>{value}</PDFBodyMdCompact>
       </View>
     </View>

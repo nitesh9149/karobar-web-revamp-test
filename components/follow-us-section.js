@@ -18,11 +18,7 @@ function FollowUsSection({ about }) {
                 intent="outline"
                 size="2"
                 target="_blank"
-                href={
-                  type === "linkedin"
-                    ? `https://${type}.com/company/${value}`
-                    : `https://${type}.com/${value}`
-                }
+                href={getSocialProfileUrl(type, value)}
                 iconStart={socialIcons[type]}
                 onClick={() => mixpanel.trackContactDetailsAction({ type })}
               >
@@ -34,6 +30,12 @@ function FollowUsSection({ about }) {
       </ul>
     </div>
   );
+}
+
+function getSocialProfileUrl(type, value) {
+  return type === "linkedin"
+    ? `https://${type}.com/company/${value}`
+    : `https://${type}.com/${value}`;
 }
 
 const socialIcons = {
@@ -251,4 +253,4 @@ function TiktokIcon() {
   );
 }
 
-export { FollowUsSection };
+export { FollowUsSection, getSocialProfileUrl, socialIcons };

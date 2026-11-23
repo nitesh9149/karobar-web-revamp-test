@@ -93,13 +93,15 @@ function useTicketsDetail(idx, opttions) {
   });
 }
 
-function useContactInfo(params = {}) {
+function useContactInfo(params = {}, options = {}) {
   const user = useUserStore((state) => state.user);
-  params.country = user?.country.code;
+  // Callers without a logged-in user (e.g. the login page) pass the country.
+  params.country = params.country ?? user?.country.code;
   return useQuery({
     queryKey: ["contact-info", params],
     queryFn: getContactInfo(params),
     staleTime: 1000 * 60 * 60,
+    ...options,
   });
 }
 
