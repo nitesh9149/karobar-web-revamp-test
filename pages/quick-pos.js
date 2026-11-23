@@ -158,7 +158,7 @@ export default function QuickPosPage() {
         {itemsList?.length || isLoading ? (
           <div
             ref={containerRef}
-            className="grid grid-cols-[repeat(auto-fit,minmax(226px,1fr))] gap-3 max-h-[calc(100dvh-248px)] overflow-y-auto scrollbar-thin"
+            className="grid grid-cols-[repeat(auto-fit,minmax(248px,1fr))] gap-3 max-h-[calc(100dvh-248px)] overflow-y-auto scrollbar-thin [scrollbar-gutter:stable]"
           >
             {isLoading
               ? [...Array(12).keys()].map((id) => (

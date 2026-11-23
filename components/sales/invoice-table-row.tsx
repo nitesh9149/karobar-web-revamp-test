@@ -188,6 +188,9 @@ const InvoiceTableRow = ({
   const isTaxableItem = selectedItem?.item_type === "product";
   const hasItemTax =
     !!settings?.itemWiseTax && isTaxableItem && taxPercent !== NO_ITEM_TAX;
+  // the tax the row is worked out with: none while item-wise tax is off, even
+  // for a row that was saved with one, so the amount matches what is saved
+  const billedTaxPercent = hasItemTax ? taxPercent : NO_ITEM_TAX;
   // an untaxed row has no pricing mode to speak of, so it keeps the default
   const rateType = hasItemTax
     ? (invoiceItems[index]?.rateType ?? BILLING_RATE_TYPE.without)
@@ -252,7 +255,7 @@ const InvoiceTableRow = ({
         rate,
         quantity,
         discountAmount,
-        taxPercent,
+        taxPercent: billedTaxPercent,
         rateType,
       });
 
@@ -267,7 +270,7 @@ const InvoiceTableRow = ({
     rate,
     discountPercent,
     getDiscountAmount,
-    taxPercent,
+    billedTaxPercent,
     rateType,
     setValue,
     index,
@@ -453,22 +456,28 @@ const InvoiceTableRow = ({
                         false,
                       );
 
+                      // with item-wise tax off, the item's tax rate is not
+                      // billed and its price is taken as it stands
                       form.setValue(
                         `invoiceItems.${index}.taxPercent`,
-                        toItemTaxPercent(data?.tax_rate),
+                        settings?.itemWiseTax
+                          ? toItemTaxPercent(data?.tax_rate)
+                          : NO_ITEM_TAX,
                       );
                       // the rate bills the way the item saved its price, so a
                       // price that includes its tax is not taxed again
                       form.setValue(
                         `invoiceItems.${index}.rateType`,
-                        getItemPriceRateType(
-                          data,
-                          initialWholesaleApplied
-                            ? "wholesale_price_with_tax"
-                            : isPurchase
-                              ? "purchase_price_with_tax"
-                              : "sales_price_with_tax",
-                        ),
+                        settings?.itemWiseTax
+                          ? getItemPriceRateType(
+                              data,
+                              initialWholesaleApplied
+                                ? "wholesale_price_with_tax"
+                                : isPurchase
+                                  ? "purchase_price_with_tax"
+                                  : "sales_price_with_tax",
+                            )
+                          : BILLING_RATE_TYPE.without,
                       );
 
                       if (
@@ -873,7 +882,7 @@ const InvoiceTableRow = ({
                     amount: value,
                     quantity: itemQuantity,
                     discountPercent: itemDiscountPercent,
-                    taxPercent,
+                    taxPercent: billedTaxPercent,
                     rateType,
                   }).toFixed(2),
                 );
@@ -900,7 +909,7 @@ const InvoiceTableRow = ({
                 rate: updatedRate,
                 quantity: itemQuantity,
                 discountAmount: updatedDiscountAmount,
-                taxPercent,
+                taxPercent: billedTaxPercent,
                 rateType,
               });
               form.setValue(
@@ -985,17 +994,23 @@ const InvoiceTableRow = ({
           );
           form.setValue(`invoiceItems.${index}.secondaryUnit`, false);
           // an item created with a tax rate bills with it, like one picked
-          // from the list does
+          // from the list does, unless item-wise tax is off
           form.setValue(
             `invoiceItems.${index}.taxPercent`,
-            toItemTaxPercent(data?.tax_rate),
+            settings?.itemWiseTax
+              ? toItemTaxPercent(data?.tax_rate)
+              : NO_ITEM_TAX,
           );
           form.setValue(
             `invoiceItems.${index}.rateType`,
-            getItemPriceRateType(
-              data,
-              isPurchase ? "purchase_price_with_tax" : "sales_price_with_tax",
-            ),
+            settings?.itemWiseTax
+              ? getItemPriceRateType(
+                  data,
+                  isPurchase
+                    ? "purchase_price_with_tax"
+                    : "sales_price_with_tax",
+                )
+              : BILLING_RATE_TYPE.without,
           );
           setTimeout(() => {
             inputRef.current?.focus();

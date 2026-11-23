@@ -23,7 +23,12 @@ import { IncreaseOrDecreaseNumberInput } from "@/features/quick-pos/components/i
 import { useEffect, useRef, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { getInventoryItemSearch } from "@/services/inventory";
-import { getItemPriceRateType, toItemTaxPercent } from "./invoice-form-utils";
+import {
+  BILLING_RATE_TYPE,
+  NO_ITEM_TAX,
+  getItemPriceRateType,
+  toItemTaxPercent,
+} from "./invoice-form-utils";
 import { useToast } from "@/hooks/use-toast";
 import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useBusinessStore } from "@/stores/business";
@@ -157,6 +162,8 @@ const ScanBarcodeDialogContent = ({
     defaultValues: { code: "", items: [] },
   });
 
+  const itemWiseTax = !!inventorySettings?.itemWiseTax;
+
   const itemsForInvoice = form.watch("items").map((item) => {
     const defaultRate = isPurchase
       ? Number(item.purchase_price)
@@ -208,8 +215,12 @@ const ScanBarcodeDialogContent = ({
       quantity: item.count,
       discountPercent: "",
       discountAmount: "",
-      taxPercent: toItemTaxPercent(item.tax_rate),
-      rateType: getItemPriceRateType(item, priceWithTaxFlag),
+      // with item-wise tax off, the item's tax rate is not billed and its
+      // price is taken as it stands
+      taxPercent: itemWiseTax ? toItemTaxPercent(item.tax_rate) : NO_ITEM_TAX,
+      rateType: itemWiseTax
+        ? getItemPriceRateType(item, priceWithTaxFlag)
+        : BILLING_RATE_TYPE.without,
       taxAmount: "",
       amount: "",
       secondaryUnit: item?.partyWiseItemRate?.secondary_unit || false,
@@ -218,8 +229,6 @@ const ScanBarcodeDialogContent = ({
       rate: rate,
     };
   });
-
-  const itemWiseTax = !!inventorySettings?.itemWiseTax;
 
   const itemsForQuickPos = form
     .watch("items")
