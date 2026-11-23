@@ -93,6 +93,7 @@ import { region } from "@/config/region";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
+import { useSalesPurchaseOrderEnabled } from "@/hooks/use-sales-purchase-order-enabled";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -107,11 +108,13 @@ export function Header({ handleToggleSidebar, isOpen }) {
   );
 
   const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
+  const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
 
   const keyboardShortcuts = getOsAndProfileTypeSpecificKeyboardShortcutList(
     ["ios", "macos"].includes(os),
     isPersonalFinance,
     isDeliveryNoteEnabled,
+    isSalesPurchaseOrderEnabled,
   );
 
   return (
@@ -817,6 +820,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
   isAppleOs,
   isPersonalFinance,
   isDeliveryNoteEnabled,
+  isSalesPurchaseOrderEnabled,
 ) {
   const altKey = isAppleOs ? "⌥ " : "Alt +  ";
 
@@ -1039,7 +1043,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
                 key: `${altKey} V`,
                 icon: <DeliveryNoteIcon />,
               },
-          isPersonalFinance
+          isPersonalFinance || !isSalesPurchaseOrderEnabled
             ? null
             : {
                 label: "salesOrder",
@@ -1081,7 +1085,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
                   </svg>
                 ),
               },
-          isPersonalFinance
+          isPersonalFinance || !isSalesPurchaseOrderEnabled
             ? null
             : {
                 label: "purchaseOrder",

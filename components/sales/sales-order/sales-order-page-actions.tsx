@@ -7,6 +7,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useSalesPurchaseOrderEnabled } from "@/hooks/use-sales-purchase-order-enabled";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
 
@@ -15,6 +16,7 @@ const SalesOrderPageActions = () => {
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
     "edit_transaction_settings",
   );
+  const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
   const { t } = useTranslation();
   return (
     <PageActions className="max-[600px]:ml-auto max-[600px]:flex-row-reverse max-[600px]:flex-grow flex-row">
@@ -31,7 +33,7 @@ const SalesOrderPageActions = () => {
           <TooltipContent title="transactionSettings" />
         </Tooltip>
       )}
-      {isPermissionCreateSale && (
+      {isPermissionCreateSale && isSalesPurchaseOrderEnabled && (
         <ButtonLink
           size="2"
           className="w-full"

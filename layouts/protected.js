@@ -305,6 +305,15 @@ const referAndEarnOrWinRoutes = ["/refer-and-win"];
 // converted into a sale (that route patches the note itself) and deleted.
 const deliveryNoteRestrictedRoutes = ["/delivery-note/create"];
 
+// Same for the sales/purchase order setting: turning it off only stops new
+// orders being raised (directly or by converting a quotation). Existing orders
+// can still be opened, edited, converted and deleted.
+const salesPurchaseOrderRestrictedRoutes = [
+  "/sales-order/create",
+  "/purchase-order/create",
+  "/quotations/convert-to-sales-order/[id]",
+];
+
 const referralTypeRestrictedRoutes = {
   refer_and_earn: ["/refer-and-win"],
 };
@@ -353,6 +362,10 @@ function ProtectedLayout({ children }) {
     deliveryNoteRestrictedRoutes.includes(router.pathname) ||
     deliveryNoteRestrictedRoutes.includes(asPathWithoutQuery);
 
+  const isSalesPurchaseOrderRestrictedRoute =
+    salesPurchaseOrderRestrictedRoutes.includes(router.pathname) ||
+    salesPurchaseOrderRestrictedRoutes.includes(asPathWithoutQuery);
+
   const referralType = user?.referralType;
 
   const {
@@ -378,6 +391,11 @@ function ProtectedLayout({ children }) {
     Boolean(transactionSettings) &&
     !transactionSettings.enableDeliveryNote &&
     isDeliveryNoteRestrictedRoute;
+
+  const isSalesPurchaseOrderRouteDisabled =
+    Boolean(transactionSettings) &&
+    !transactionSettings.enableSalesPurchaseOrder &&
+    isSalesPurchaseOrderRestrictedRoute;
 
   // Initially business will be null so we need to fallback to an empty object
   const { isPersonalFinance } = business || {};
@@ -454,6 +472,12 @@ function ProtectedLayout({ children }) {
     }
   }, [isDeliveryNoteRouteDisabled, router]);
 
+  useEffect(() => {
+    if (isSalesPurchaseOrderRouteDisabled) {
+      router.replace("/");
+    }
+  }, [isSalesPurchaseOrderRouteDisabled, router]);
+
   const isReferralTypeRestrictedRoute =
     referralType &&
     referralTypeRestrictedRoutes[referralType] &&
@@ -498,6 +522,7 @@ function ProtectedLayout({ children }) {
     (!region.enableReferAndEarnOrWin && isReferAndEarnOrWinRoute) ||
     (!region.enablePartyWiseExpenseAndVat && isPartyWiseExpenseRoute) ||
     isDeliveryNoteRouteDisabled ||
+    isSalesPurchaseOrderRouteDisabled ||
     isReferralTypeRestrictedRoute ||
     isAppUpdateRestrictedRoute;
 

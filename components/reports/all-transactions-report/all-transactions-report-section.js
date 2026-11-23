@@ -138,11 +138,16 @@ const OVERVIEW_FIELDS_BY_TRANSACTION_TYPE = {
     amountKey: "total_delivery_notes",
     settledLabel: null,
   },
-  // An order is settled by its advance, the rest stays unpaid.
-  "sales-order": { amountKey: "total_amount", settledLabel: "advanceAmount" },
+  // An order is settled by its advance, the rest is its balance due.
+  "sales-order": {
+    amountKey: "total_amount",
+    settledLabel: "advanceAmount",
+    unsettledLabel: "balanceDue",
+  },
   "purchase-order": {
     amountKey: "total_amount",
     settledLabel: "advanceAmount",
+    unsettledLabel: "balanceDue",
   },
   // Staff report only — not offered in the all-transactions filter.
   "add-balance": { amountKey: "total_add_party_balance", settledLabel: null },
@@ -213,7 +218,7 @@ export function getOverviewSummaryItems({
     ];
   }
 
-  const { amountKey, settledLabel } = fields;
+  const { amountKey, settledLabel, unsettledLabel = "unpaidAmount" } = fields;
 
   return [
     {
@@ -228,7 +233,7 @@ export function getOverviewSummaryItems({
     ...(settledLabel
       ? [
           { label: t(settledLabel), value: overview?.received_amount ?? 0 },
-          { label: t("unpaidAmount"), value: overview?.unpaid_amount ?? 0 },
+          { label: t(unsettledLabel), value: overview?.unpaid_amount ?? 0 },
         ]
       : []),
   ];

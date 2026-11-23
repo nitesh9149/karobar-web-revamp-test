@@ -64,6 +64,8 @@ const buttonsList = [
   { label: "Purchase Return", value: "purchase-return" },
   { label: "Quotation", value: "estimate" },
   { label: "Delivery Note", value: "delivery-note" },
+  { label: "Sales Order", value: "sales-order" },
+  { label: "Purchase Order", value: "purchase-order" },
   { label: "Payment In", value: "payment-in" },
   { label: "Payment Out", value: "payment-out" },
   { label: "Income", value: "income" },
@@ -89,13 +91,15 @@ const ResetSerialNumber = () => {
       list.value === "sale-return" ||
       list.value === "payment-in" ||
       list.value === "estimate" ||
-      list.value === "delivery-note"
+      list.value === "delivery-note" ||
+      list.value === "sales-order"
     ) {
       return isPermissionCreateSale || isPermissionEditSale;
     } else if (
       list.value === "purchase" ||
       list.value === "purchase-return" ||
-      list.value === "payment-out"
+      list.value === "payment-out" ||
+      list.value === "purchase-order"
     ) {
       return isPermissionCreatePurchase || isPermissionEditPurchase;
     } else if (list.value === "income" || list.value === "expense") {

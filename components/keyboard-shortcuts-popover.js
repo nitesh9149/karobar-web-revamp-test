@@ -24,6 +24,7 @@ import { useTranslation } from "next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
+import { useSalesPurchaseOrderEnabled } from "@/hooks/use-sales-purchase-order-enabled";
 
 function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const { push } = useRouter();
@@ -38,6 +39,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   );
   const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
   const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
+  const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
 
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
     "create_income_expense",
@@ -80,12 +82,20 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
 
   useHotKeys("alt+f", () => push("/sales-order/create"), {
     preventDefault: true,
-    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
+    enabled:
+      isSalesPurchaseOrderEnabled &&
+      isPermissionCreateSale &&
+      !isPersonalFinance &&
+      !isCurrentBusinessArchived(),
   });
 
   useHotKeys("alt+g", () => push("/purchase-order/create"), {
     preventDefault: true,
-    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
+    enabled:
+      isSalesPurchaseOrderEnabled &&
+      isPermissionCreatePurchase &&
+      !isPersonalFinance &&
+      !isCurrentBusinessArchived(),
   });
 
   useHotKeys("alt+m", () => push("/inventory/add"), {

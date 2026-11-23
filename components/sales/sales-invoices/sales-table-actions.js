@@ -49,13 +49,16 @@ import {
 } from "../create-edit-invoice-form";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useSalesPurchaseOrderEnabled } from "@/hooks/use-sales-purchase-order-enabled";
 import { useTranslation } from "next-i18next";
 
 // `disableCreate` drops the items that would raise a new transaction (currently
-// just Duplicate). Used for delivery notes while their transaction setting is
-// off: existing notes stay editable and deletable, only creation stops.
+// just Duplicate). Used for delivery notes and orders while their transaction
+// setting is off: existing ones stay editable and deletable, only creation stops.
 function SalesTableActions({ children, idx, type, disableCreate = false }) {
   const { t } = useTranslation();
+  // converting a quotation raises a new sales order
+  const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const {
     dropdownOpen,
@@ -165,7 +168,7 @@ function SalesTableActions({ children, idx, type, disableCreate = false }) {
                 </DropdownMenuItem>
               )}
 
-              {type === "estimate" && (
+              {type === "estimate" && isSalesPurchaseOrderEnabled && (
                 <DropdownMenuItem
                   onSelect={() =>
                     router.push({

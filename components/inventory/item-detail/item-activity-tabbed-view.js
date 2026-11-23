@@ -214,16 +214,18 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
     transaction?.net_quantity ?? 0,
   );
 
-  // A delivery note, like a quotation, records no stock movement: its quantity
-  // is shown plain, with no direction sign or in/out colour.
-  const isNonStockMovement =
-    transaction?.type === "estimate" || transaction?.type === "delivery-note";
+  // Delivery notes and orders, like quotations, record no stock movement: their
+  // quantity is shown plain, with no direction sign or in/out colour.
+  const isNonStockMovement = NON_STOCK_MOVEMENT_TYPES.includes(
+    transaction?.type,
+  );
 
   const viewPermissionKey =
     transaction?.type === "sale" ||
     transaction?.type === "sale-return" ||
     transaction?.type === "estimate" ||
-    transaction?.type === "delivery-note"
+    transaction?.type === "delivery-note" ||
+    transaction?.type === "sales-order"
       ? "view_sale"
       : "view_purchase";
 
@@ -244,7 +246,9 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
                 transaction?.type === "purchase" ||
                 transaction?.type === "estimate" ||
                 transaction?.type === "purchase-return" ||
-                transaction?.type === "delivery-note"
+                transaction?.type === "delivery-note" ||
+                transaction?.type === "sales-order" ||
+                transaction?.type === "purchase-order"
               ? setSalesOpen(true)
               : null;
         }}
@@ -390,6 +394,13 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
   );
 };
 
+const NON_STOCK_MOVEMENT_TYPES = [
+  "estimate",
+  "delivery-note",
+  "sales-order",
+  "purchase-order",
+];
+
 const itemActivitySortOptions = [
   {
     label: "latest",
@@ -432,4 +443,6 @@ const itemActivityFilterOptions = [
   },
   { label: "Quotation", value: "estimate" },
   { label: "deliveryNote", value: "delivery-note" },
+  { label: "salesOrder", value: "sales-order" },
+  { label: "purchaseOrder", value: "purchase-order" },
 ];

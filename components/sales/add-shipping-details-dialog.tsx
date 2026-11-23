@@ -20,6 +20,8 @@ import { useTranslation } from "@/lib/next-i18next";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { useState } from "react";
 
+const CONTACT_NUMBER_MIN_LENGTH = 7;
+
 const AddShippingDetailsDialog = ({
   children,
   onSuccess,
@@ -63,7 +65,7 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
   );
 
   function onSubmit(values) {
-    onSuccessForm(values);
+    onSuccessForm({ ...values, contactNumber: values.contactNumber.trim() });
   }
   return (
     <Form {...form}>
@@ -137,6 +139,17 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
             <FormField
               control={form.control}
               name="contactNumber"
+              // the API rejects a contact number shorter than 7 characters
+              rules={{
+                validate: (value) => {
+                  const contactNumber = String(value ?? "").trim();
+                  return (
+                    !contactNumber ||
+                    contactNumber.length >= CONTACT_NUMBER_MIN_LENGTH ||
+                    t("pleaseEnterValidPhone")
+                  );
+                },
+              }}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("contactNumber")}</FormLabel>

@@ -387,6 +387,8 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
     TRANSACTION_TYPE.saleReturn,
     TRANSACTION_TYPE.purchase,
     TRANSACTION_TYPE.purchaseReturn,
+    TRANSACTION_TYPE.salesOrder,
+    TRANSACTION_TYPE.purchaseOrder,
     ...(isPartyWiseExpenseEnabled ? [TRANSACTION_TYPE.expense] : []),
   ];
   const [open, setOpen] = useState(false);

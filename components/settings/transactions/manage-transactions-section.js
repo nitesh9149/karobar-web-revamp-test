@@ -35,6 +35,7 @@ export const ManageTransactionsSection = () => {
     "view_income_expense",
   );
   const isPermissionViewSale = useStaffPermissionCheck("view_sale");
+  const isPermissionViewPurchase = useStaffPermissionCheck("view_purchase");
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
@@ -66,6 +67,13 @@ export const ManageTransactionsSection = () => {
 
   const canEnableDeliveryNote =
     isPermissionCreateSale || isPermissionEditSale || isPermissionViewSale;
+
+  // sales orders sit under sale permissions, purchase orders under purchase
+  const canEnableSalesPurchaseOrder =
+    canEnableDeliveryNote ||
+    isPermissionCreatePurchase ||
+    isPermissionEditPurchase ||
+    isPermissionViewPurchase;
 
   const hasPermissionForTransactions =
     isPermissionCreateSale ||
@@ -193,6 +201,7 @@ export const ManageTransactionsSection = () => {
             {getTransactionOptions(
               canEnableOtherIncomeTransaction,
               canEnableDeliveryNote,
+              canEnableSalesPurchaseOrder,
             )
               .filter(Boolean)
               .map(({ title, value, mutateValue, trackingName }) => (
@@ -404,6 +413,7 @@ function getOtherSettings(isPersonalFinance) {
 function getTransactionOptions(
   canEnableOtherIncomeTransaction,
   canEnableDeliveryNote,
+  canEnableSalesPurchaseOrder,
 ) {
   return [
     canEnableOtherIncomeTransaction && {
@@ -418,7 +428,7 @@ function getTransactionOptions(
       mutateValue: "enable_delivery_note",
       trackingName: "deliveryNote",
     },
-    {
+    canEnableSalesPurchaseOrder && {
       title: "salesPurchaseOrder",
       value: "enableSalesPurchaseOrder",
       mutateValue: "enable_sales_purchase_order",

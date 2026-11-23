@@ -1698,12 +1698,13 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
 };
 
 // Rendered on delivery notes, where the handover address and carrier are the
-// point of the document, and on orders, which say where the goods should go.
-// A sale converted from either still carries them but doesn't print them.
+// point of the document, and on sales orders, which say where the goods should
+// go. Purchase orders don't collect them. A sale converted from either still
+// carries them but doesn't print them.
 function hasShippingDetailsSection(invoiceDetails) {
   return (
     invoiceDetails?.type === "delivery-note" ||
-    ORDER_TYPES.includes(invoiceDetails?.type)
+    invoiceDetails?.type === "sales-order"
   );
 }
 
