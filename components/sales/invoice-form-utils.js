@@ -60,6 +60,36 @@ export function toItemTaxPercent(taxPercent) {
 }
 
 /**
+ * The saved idx of every item a transaction was saved with item tax on. While
+ * that transaction is edited those rows keep their tax flow even with
+ * item-wise tax off (see `canBillingRowCarryItemTax`).
+ */
+export function getSavedTaxedItemIdxs(transactionDetail) {
+  return (transactionDetail?.items ?? [])
+    .filter(
+      (item) =>
+        item?.idx && toItemTaxPercent(item?.tax_percent) !== NO_ITEM_TAX,
+    )
+    .map((item) => item.idx);
+}
+
+/**
+ * Whether a billing row can carry item tax: every row can with item-wise tax
+ * on; with it off only a row still holding an item it was saved with tax for.
+ * Picking another item on that row clears its saved idx, so it then bills as a
+ * new row, untaxed.
+ */
+export function canBillingRowCarryItemTax(
+  row,
+  itemWiseTax,
+  savedTaxedItemIdxs,
+) {
+  return (
+    !!itemWiseTax || (!!row?.idx && !!savedTaxedItemIdxs?.includes(row.idx))
+  );
+}
+
+/**
  * The pricing mode a billing row starts in when its rate is a price picked
  * from the item, from the with / without tax flag the item saved that price
  * with (`sales_price_with_tax`, `purchase_price_with_tax`,

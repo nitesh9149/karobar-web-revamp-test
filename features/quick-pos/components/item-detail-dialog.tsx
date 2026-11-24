@@ -9,7 +9,7 @@ import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useTranslation } from "@/lib/next-i18next";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { useBusinessStore } from "@/stores/business";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import {
   getPriceTaxTypeLabel,
   isItemTaxApplied,
@@ -19,9 +19,7 @@ const ItemDetailDialog = ({ children, item }) => {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
-  const itemWiseTax = useBusinessStore(
-    (state) => !!state.settings.inventorySettings?.itemWiseTax,
-  );
+  const itemWiseTax = useItemWiseTaxEnabled();
   const isTaxApplied = isItemTaxApplied(item, itemWiseTax);
 
   const withTaxTypeSuffix = (price: string | null, withTax: boolean) =>

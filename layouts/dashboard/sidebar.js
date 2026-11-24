@@ -38,6 +38,7 @@ import { useFirebaseRemoteConfigCountryWise } from "@/hooks/use-firestore";
 import useFeatureWiseAppVersionChecker from "@/hooks/use-feature-wise-app-version-checker";
 import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
 import { useSalesPurchaseOrderEnabled } from "@/hooks/use-sales-purchase-order-enabled";
+import { useRemoteFeatureEnabled } from "@/hooks/use-remote-feature-flag";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 
 const SIDEBAR_WIDTH = 260;
@@ -441,6 +442,9 @@ function useSidebarOptions() {
 
   const isShowPartiesMenu =
     isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
+
+  const isBillGalleryEnabled = useRemoteFeatureEnabled("bill_gallery");
+  const isNotebookEnabled = useRemoteFeatureEnabled("notebook");
 
   const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
 
@@ -1344,17 +1348,18 @@ function useSidebarOptions() {
                   href: "/business-tools/reminders",
                 },
 
-                isPermissionViewSale ||
-                isPermissionViewPurchase ||
-                isPermissionViewIncomeExpense ||
-                isPermissionViewAccount
+                isBillGalleryEnabled &&
+                (isPermissionViewSale ||
+                  isPermissionViewPurchase ||
+                  isPermissionViewIncomeExpense ||
+                  isPermissionViewAccount)
                   ? {
                       title: "billGallery",
                       href: "/business-tools/bill-gallery",
                     }
                   : null,
 
-                !isPermissionViewNotebook
+                !isNotebookEnabled || !isPermissionViewNotebook
                   ? null
                   : {
                       title: "notebook",
@@ -1454,14 +1459,18 @@ function useSidebarOptions() {
                   title: "reminders",
                   href: "/business-tools/reminders",
                 },
-                {
-                  title: "billGallery",
-                  href: "/business-tools/bill-gallery",
-                },
-                {
-                  title: "notebook",
-                  href: "/business-tools/notebook",
-                },
+                isBillGalleryEnabled
+                  ? {
+                      title: "billGallery",
+                      href: "/business-tools/bill-gallery",
+                    }
+                  : null,
+                isNotebookEnabled
+                  ? {
+                      title: "notebook",
+                      href: "/business-tools/notebook",
+                    }
+                  : null,
               ],
             }
           : null,

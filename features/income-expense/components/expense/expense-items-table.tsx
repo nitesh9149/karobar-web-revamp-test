@@ -28,6 +28,7 @@ import { CurrencyPositionEnum } from "@/config/region";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDecimalSeparator } from "@/hooks/use-decimal-separator";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { useUserStore } from "@/stores/user";
@@ -46,9 +47,7 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   // item-wise tax follows the inventory setting, like the invoice table
-  const itemWiseTax = useBusinessStore(
-    (state) => !!state.settings.inventorySettings?.itemWiseTax,
-  );
+  const itemWiseTax = useItemWiseTaxEnabled();
 
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",

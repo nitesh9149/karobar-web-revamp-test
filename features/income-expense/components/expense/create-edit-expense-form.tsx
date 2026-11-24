@@ -47,6 +47,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useToast } from "@/hooks/use-toast";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
@@ -135,10 +136,11 @@ function CreateEditExpenseForm({
   const prevItemsCountRef = useRef(breakdownItems.length);
   const isTotalAmountAutoComputedRef = useRef(breakdownItems.length > 0);
 
-  const { taxRate, itemWiseTax, transactionSettings } = useBusinessStore(
+  const itemWiseTax = useItemWiseTaxEnabled();
+
+  const { taxRate, transactionSettings } = useBusinessStore(
     useShallow((state) => ({
       taxRate: state.settings.taxRate,
-      itemWiseTax: !!state.settings.inventorySettings?.itemWiseTax,
       transactionSettings: {
         enableAdditionalCharges:
           state.settings.transactionSettings.enableAdditionalCharges,

@@ -42,6 +42,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
@@ -244,14 +245,13 @@ const BillingItemsSection = ({
   );
 
   const currencyFormatter = useCurrencyPositionFormatter();
+  const itemWiseTax = useItemWiseTaxEnabled();
 
   // taxing the items and the whole sale at once double counts the tax, but it
   // is only ever a warning, the sale still saves
   const showBothTaxLevelsWarning =
     !!taxPercentage &&
-    billingItems?.some((item) =>
-      hasQuickPosItemTax(item, inventorySettings?.itemWiseTax),
-    );
+    billingItems?.some((item) => hasQuickPosItemTax(item, itemWiseTax));
 
   function removeDiscount() {
     setValue("discount", {});

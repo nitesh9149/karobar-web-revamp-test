@@ -10,6 +10,10 @@ import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 import { region } from "@/config/region";
 import useFeatureWiseAppVersionChecker from "@/hooks/use-feature-wise-app-version-checker";
+import {
+  useRemoteFeatureEnabled,
+  useRemoteFeatureFlags,
+} from "@/hooks/use-remote-feature-flag";
 
 const routePermissionMapping = {
   "/sale-insights": "view_homepage_stats",
@@ -301,17 +305,24 @@ const partyWiseExpenseRoutes = ["/expense/create", "/expense/[id]"];
 const referAndEarnOrWinRoutes = ["/refer-and-win"];
 
 // Turning the delivery note transaction setting off only stops new notes being
-// raised. Existing ones stay fully usable: they can still be opened, edited,
-// converted into a sale (that route patches the note itself) and deleted.
-const deliveryNoteRestrictedRoutes = ["/delivery-note/create"];
+// raised (and hides its prefix page). Existing ones stay fully usable: they can
+// still be opened, edited, converted into a sale (that route patches the note
+// itself) and deleted.
+const deliveryNoteRestrictedRoutes = [
+  "/delivery-note/create",
+  "/settings/feature-settings/transactions/prefix/delivery-note",
+];
 
 // Same for the sales/purchase order setting: turning it off only stops new
-// orders being raised (directly or by converting a quotation). Existing orders
-// can still be opened, edited, converted and deleted.
+// orders being raised (directly or by converting a quotation) and hides their
+// prefix pages. Existing orders can still be opened, edited, converted and
+// deleted.
 const salesPurchaseOrderRestrictedRoutes = [
   "/sales-order/create",
   "/purchase-order/create",
   "/quotations/convert-to-sales-order/[id]",
+  "/settings/feature-settings/transactions/prefix/sales-order",
+  "/settings/feature-settings/transactions/prefix/purchase-order",
 ];
 
 const referralTypeRestrictedRoutes = {
@@ -329,6 +340,26 @@ function ProtectedLayout({ children }) {
 
   const updateRequiredForBillGallery = updateRequiredForFeatures.billGallery;
   const updateRequiredForNotebook = updateRequiredForFeatures.notebook;
+
+  // Country-wise feature flags from the Firebase remote config. They read
+  // `false` until the config has loaded, so the page is held on the loader
+  // below meanwhile, and the flags count as on for routing purposes so nothing
+  // is redirected away before the real values arrive.
+  const { loading: isRemoteConfigLoading } = useRemoteFeatureFlags();
+
+  const isBillGalleryRemoteEnabled =
+    useRemoteFeatureEnabled("bill_gallery") || isRemoteConfigLoading;
+  const isNotebookRemoteEnabled =
+    useRemoteFeatureEnabled("notebook") || isRemoteConfigLoading;
+  const isDeliveryNoteRemoteEnabled =
+    useRemoteFeatureEnabled("delivery_note") || isRemoteConfigLoading;
+  const isSalesPurchaseOrderRemoteEnabled =
+    useRemoteFeatureEnabled("sales_purchase_order") || isRemoteConfigLoading;
+  const isPartyInExpenseRemoteEnabled =
+    useRemoteFeatureEnabled("party_in_expense") || isRemoteConfigLoading;
+
+  const isPartyWiseExpenseAvailable =
+    region.enablePartyWiseExpenseAndVat && isPartyInExpenseRemoteEnabled;
 
   const user = useUserStore((state) => state.user);
   const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
@@ -388,14 +419,16 @@ function ProtectedLayout({ children }) {
   // Only restrict once settings have loaded, so the page is not bounced while
   // the business store is still being populated.
   const isDeliveryNoteRouteDisabled =
-    Boolean(transactionSettings) &&
-    !transactionSettings.enableDeliveryNote &&
-    isDeliveryNoteRestrictedRoute;
+    isDeliveryNoteRestrictedRoute &&
+    (!isDeliveryNoteRemoteEnabled ||
+      (Boolean(transactionSettings) &&
+        !transactionSettings.enableDeliveryNote));
 
   const isSalesPurchaseOrderRouteDisabled =
-    Boolean(transactionSettings) &&
-    !transactionSettings.enableSalesPurchaseOrder &&
-    isSalesPurchaseOrderRestrictedRoute;
+    isSalesPurchaseOrderRestrictedRoute &&
+    (!isSalesPurchaseOrderRemoteEnabled ||
+      (Boolean(transactionSettings) &&
+        !transactionSettings.enableSalesPurchaseOrder));
 
   // Initially business will be null so we need to fallback to an empty object
   const { isPersonalFinance } = business || {};
@@ -461,10 +494,10 @@ function ProtectedLayout({ children }) {
   }, [isReferAndEarnOrWinRoute, router]);
 
   useEffect(() => {
-    if (!region.enablePartyWiseExpenseAndVat && isPartyWiseExpenseRoute) {
+    if (!isPartyWiseExpenseAvailable && isPartyWiseExpenseRoute) {
       router.replace("/");
     }
-  }, [isPartyWiseExpenseRoute, router]);
+  }, [isPartyWiseExpenseAvailable, isPartyWiseExpenseRoute, router]);
 
   useEffect(() => {
     if (isDeliveryNoteRouteDisabled) {
@@ -490,17 +523,19 @@ function ProtectedLayout({ children }) {
     }
   }, [isReferralTypeRestrictedRoute, router]);
 
-  const isAppUpdateRestrictedRoute =
-    (updateRequiredForBillGallery &&
+  // bill gallery / notebook: hidden by the remote flag, or blocked until a
+  // staff device updates to an app version that supports it
+  const isBusinessToolRestrictedRoute =
+    ((updateRequiredForBillGallery || !isBillGalleryRemoteEnabled) &&
       asPathWithoutQuery.startsWith("/business-tools/bill-gallery")) ||
-    (updateRequiredForNotebook &&
+    ((updateRequiredForNotebook || !isNotebookRemoteEnabled) &&
       asPathWithoutQuery.startsWith("/business-tools/notebook"));
 
   useEffect(() => {
-    if (isAppUpdateRestrictedRoute) {
+    if (isBusinessToolRestrictedRoute) {
       router.replace("/");
     }
-  }, [isAppUpdateRestrictedRoute, router]);
+  }, [isBusinessToolRestrictedRoute, router]);
 
   const isPageWithoutBusinessRequired = [
     "/account-setup",
@@ -520,15 +555,18 @@ function ProtectedLayout({ children }) {
     (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived()) ||
     (!region.enableAccountDeletion && isAccountDeleteRoute) ||
     (!region.enableReferAndEarnOrWin && isReferAndEarnOrWinRoute) ||
-    (!region.enablePartyWiseExpenseAndVat && isPartyWiseExpenseRoute) ||
+    (!isPartyWiseExpenseAvailable && isPartyWiseExpenseRoute) ||
     isDeliveryNoteRouteDisabled ||
     isSalesPurchaseOrderRouteDisabled ||
     isReferralTypeRestrictedRoute ||
-    isAppUpdateRestrictedRoute;
+    isBusinessToolRestrictedRoute;
 
   if (
     !user ||
     isInvitationDetailLoading ||
+    // feature visibility (and item-wise tax maths) depends on the remote
+    // config, so nothing renders until it has loaded or failed
+    isRemoteConfigLoading ||
     (!isPageWithoutBusinessRequired && !business) ||
     isRestrictedToViewPage ||
     !ready

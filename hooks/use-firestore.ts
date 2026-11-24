@@ -1,13 +1,28 @@
 import { useQuery } from "@tanstack/react-query";
 import { useUserCountry } from "./use-user-country";
 
+// ProtectedLayout waits for the config, so a hung request must not hold the
+// app; on timeout the query errors and remote-flagged features stay hidden
+const REMOTE_CONFIG_TIMEOUT_MS = 8000;
+
 async function fetchRemoteConfig<T>(countryName: string): Promise<T> {
-  const res = await fetch(
-    `/api/firebase?country=${encodeURIComponent(countryName)}`,
+  const controller = new AbortController();
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    REMOTE_CONFIG_TIMEOUT_MS,
   );
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  const json = await res.json();
-  return json.data as T;
+
+  try {
+    const res = await fetch(
+      `/api/firebase?country=${encodeURIComponent(countryName)}`,
+      { signal: controller.signal },
+    );
+    if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+    const json = await res.json();
+    return json.data as T;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 export function useFirebaseRemoteConfigCountryWise<T = unknown>() {

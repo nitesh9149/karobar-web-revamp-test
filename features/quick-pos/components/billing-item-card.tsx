@@ -15,6 +15,7 @@ import {
   withQuickPosItemTotals,
 } from "../billing-item-utils";
 import { useToast } from "@/hooks/use-toast";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { useTranslation } from "@/lib/next-i18next";
 
 const BillingItemCard = ({ item, remove, update, index }) => {
@@ -24,14 +25,14 @@ const BillingItemCard = ({ item, remove, update, index }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const { toast } = useToast();
 
-  const { preventOutOfStockSale, itemWiseTax, taxRate } = useBusinessStore(
+  const { preventOutOfStockSale, taxRate } = useBusinessStore(
     useShallow((state) => ({
       preventOutOfStockSale:
         state.settings.inventorySettings?.preventOutOfStockSale,
-      itemWiseTax: !!state.settings.inventorySettings?.itemWiseTax,
       taxRate: state.settings.taxRate,
     })),
   );
+  const itemWiseTax = useItemWiseTaxEnabled();
 
   const hasItemTax = hasQuickPosItemTax(item, itemWiseTax);
   const taxLabel =

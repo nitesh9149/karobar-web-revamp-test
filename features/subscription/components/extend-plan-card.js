@@ -61,6 +61,7 @@ import {
   TimerRedIcon,
 } from "@/components/icons";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useRemoteFeatureEnabled } from "@/hooks/use-remote-feature-flag";
 import RegionImage from "@/components/region-image";
 import { region } from "@/config/region";
 import { Badge } from "@/components/ui/badge";
@@ -303,7 +304,13 @@ function SubscriptionDialogContent({
 
   const userCountry = useUserCountry();
 
-  const availablePaymentMethods = userCountry?.availablePaymentMethods;
+  const isConnectIpsEnabled = useRemoteFeatureEnabled("connect_ips");
+
+  // drop methods switched off in the remote config before anything below
+  // counts or picks from them
+  const availablePaymentMethods = (
+    userCountry?.availablePaymentMethods ?? []
+  ).filter((method) => isConnectIpsEnabled || method !== "connect_ips");
 
   const hasOnlyOnePaymentMethod = availablePaymentMethods.length === 1;
 

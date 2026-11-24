@@ -72,6 +72,12 @@ const SelectContent: React.ComponentType<any> = SelectContentBase as any;
 
 const InvoiceTableRow = ({
   settings,
+  // whether the tax column is shown, which with item-wise tax off it is while
+  // a row saved with item tax is on the transaction being edited
+  showTaxColumn,
+  // whether this row can be taxed: any row with item-wise tax on, otherwise
+  // only a row still holding the item it was saved with tax for
+  canCarryItemTax,
   itemField,
   taxRate,
   form,
@@ -193,9 +199,9 @@ const InvoiceTableRow = ({
   const taxPercent = invoiceItems[index]?.taxPercent;
   const isTaxableItem = selectedItem?.item_type === "product";
   const hasItemTax =
-    !!settings?.itemWiseTax && isTaxableItem && taxPercent !== NO_ITEM_TAX;
-  // the tax the row is worked out with: none while item-wise tax is off, even
-  // for a row that was saved with one, so the amount matches what is saved
+    !!canCarryItemTax && isTaxableItem && taxPercent !== NO_ITEM_TAX;
+  // the tax the row is worked out with: none for a row that cannot carry item
+  // tax, so the amount matches what is saved
   const billedTaxPercent = hasItemTax ? taxPercent : NO_ITEM_TAX;
   // an untaxed row has no pricing mode to speak of, so it keeps the default
   const rateType = hasItemTax
@@ -792,7 +798,7 @@ const InvoiceTableRow = ({
             />
           </div>
         </td>
-        {settings?.itemWiseTax && (
+        {showTaxColumn && (
           <FormField
             control={form.control}
             name={`invoiceItems.${index}.taxPercent`}
@@ -801,7 +807,7 @@ const InvoiceTableRow = ({
                 <InvoiceInputCell
                   value={toItemTaxPercent(field.value)}
                   name="tax"
-                  disabled={!isTaxableItem}
+                  disabled={!isTaxableItem || !canCarryItemTax}
                   taxRate={rowTaxRates}
                   taxAmount={invoiceItems[index]?.taxAmount}
                   onValueChange={(selectedTaxPercent) => {
@@ -1282,7 +1288,8 @@ const InvoiceInputCell = React.forwardRef<
             <Select value={value} {...props}>
               <SelectTrigger
                 intent="ghost"
-                // a service row cannot be taxed, so the cell reads as inert
+                // a service row, or a new row while item-wise tax is off,
+                // cannot be taxed, so the cell reads as inert
                 disabled={!!props.disabled}
                 className={cn(
                   "flex-grow min-h-0 w-full p-3 bg-transparent rounded-none outline-none text-16 font-normal hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0",

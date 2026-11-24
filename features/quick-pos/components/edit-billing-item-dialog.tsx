@@ -44,6 +44,7 @@ import {
 } from "@/components/sales/invoice-form-utils";
 import { useState } from "react";
 import { useIsSalesPriceEditingDisabled } from "@/hooks/use-staff-permission-check";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { getTaxRateName, isQuickPosItemTaxable } from "../billing-item-utils";
 
 const UnitsInputWIthSelect: any = UnitsInputWIthSelectBase;
@@ -110,16 +111,15 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
-  const { preventOutOfStockSale, decimalPlaces, itemWiseTax, taxRate } =
-    useBusinessStore(
-      useShallow((state) => ({
-        preventOutOfStockSale:
-          state.settings.inventorySettings?.preventOutOfStockSale,
-        decimalPlaces: state.settings.inventorySettings?.decimalPlaces,
-        itemWiseTax: !!state.settings.inventorySettings?.itemWiseTax,
-        taxRate: state.settings.taxRate,
-      })),
-    );
+  const { preventOutOfStockSale, decimalPlaces, taxRate } = useBusinessStore(
+    useShallow((state) => ({
+      preventOutOfStockSale:
+        state.settings.inventorySettings?.preventOutOfStockSale,
+      decimalPlaces: state.settings.inventorySettings?.decimalPlaces,
+      taxRate: state.settings.taxRate,
+    })),
+  );
+  const itemWiseTax = useItemWiseTaxEnabled();
 
   const quantity = Number(form.watch("quantity").stock);
   const rate = Number(form.watch("rate").price);

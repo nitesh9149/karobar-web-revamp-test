@@ -240,6 +240,12 @@ function useTransactionTypes() {
     hasViewSalePerm && !isPersonalFinance
       ? { label: t("deliveryNote"), value: "delivery-note" }
       : null,
+    hasViewSalePerm && !isPersonalFinance
+      ? { label: t("salesOrder"), value: "sales-order" }
+      : null,
+    hasViewPurchasePerm && !isPersonalFinance
+      ? { label: t("purchaseOrder"), value: "purchase-order" }
+      : null,
     hasViewIncomeExpensePerm ? { label: t("expense"), value: "expense" } : null,
     hasViewIncomeExpensePerm ? { label: t("income"), value: "income" } : null,
     hasViewAccountPerm ? { label: t("addMoney"), value: "add-money" } : null,

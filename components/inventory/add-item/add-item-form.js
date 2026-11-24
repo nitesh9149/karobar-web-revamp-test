@@ -49,6 +49,7 @@ import { useUserStore } from "@/stores/user";
 import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useRemoteFeatureEnabled } from "@/hooks/use-remote-feature-flag";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -74,6 +75,9 @@ export const AddItemForm = ({
     })),
   );
   const quantityFormatter = useQuantityFormatter();
+
+  const isItemWiseTaxRemoteEnabled = useRemoteFeatureEnabled("item_wise_tax");
+  const itemWiseTax = isItemWiseTaxRemoteEnabled && !!settings?.itemWiseTax;
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     idx: isEditMode ? initialvalues?.idx : null,
@@ -269,8 +273,7 @@ export const AddItemForm = ({
   const watchItemType = form.watch("itemType");
   const watchTaxRate = form.watch("taxRate");
 
-  const isTaxRateApplied =
-    !!settings?.itemWiseTax && watchTaxRate !== NO_TAX_RATE;
+  const isTaxRateApplied = itemWiseTax && watchTaxRate !== NO_TAX_RATE;
 
   function handleTaxRateChange(previousTaxRate, nextTaxRate) {
     const wasTaxRateApplied = previousTaxRate !== NO_TAX_RATE;
@@ -563,7 +566,7 @@ export const AddItemForm = ({
                 )}
               />
             </div>
-            {settings?.itemWiseTax && (
+            {itemWiseTax && (
               <FormField
                 control={form.control}
                 name="taxRate"

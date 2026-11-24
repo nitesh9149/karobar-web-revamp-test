@@ -5,7 +5,6 @@ import {
   getPriceTaxTypeLabel,
   isItemTaxApplied,
 } from "@/components/inventory/item-detail/item-detail-tabbed-view";
-import { useBusinessStore } from "@/stores/business";
 import { ItemActivityTabbedView } from "@/components/inventory/item-detail/item-activity-tabbed-view";
 import { Page } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -23,6 +22,7 @@ import mixpanel from "@/lib/mixpanel";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 import { useTranslation } from "@/lib/next-i18next";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import BannerAds from "@/features/banner-and-ads/componentss/banner-ads";
 
 function ItemDetailPage() {
@@ -37,9 +37,7 @@ function ItemDetailPage() {
   const hasHidePurchasePricePerm = useStaffPermissionCheck(
     "hide_purchase_price",
   );
-  const itemWiseTax = useBusinessStore(
-    (state) => state.settings.inventorySettings?.itemWiseTax,
-  );
+  const itemWiseTax = useItemWiseTaxEnabled();
   const isTaxApplied = isItemTaxApplied(itemDetail, itemWiseTax);
 
   if (error?.response?.status === 404) {

@@ -18,6 +18,7 @@ import { useTranslation } from "@/lib/next-i18next";
 import ScanBarcodeDialog from "./scan-barcode-dialog";
 import {
   BILLING_RATE_TYPE,
+  canBillingRowCarryItemTax,
   createEmptyBillingItem,
   NO_ITEM_TAX,
 } from "./invoice-form-utils";
@@ -31,6 +32,9 @@ import {
 interface InvoiceTableProps {
   form: UseFormReturn<any>;
   inventorySettings?: any;
+  // the saved idx of the rows a transaction being edited was saved with item
+  // tax on, which keep their tax with item-wise tax off
+  savedTaxedItemIdxs?: string[];
   transactionSettings?: any;
   clearAdditionalDetails: () => void;
   transactionDetail?: any;
@@ -47,6 +51,7 @@ interface InvoiceTableProps {
 function InvoiceTable({
   form,
   inventorySettings,
+  savedTaxedItemIdxs = [],
   transactionSettings,
   clearAdditionalDetails,
   transactionDetail,
@@ -72,6 +77,14 @@ function InvoiceTable({
 
   const invoiceItems = form.watch("invoiceItems");
   const roundOffValue = form.watch("roundOff");
+
+  const itemWiseTax = !!inventorySettings?.itemWiseTax;
+  const canRowCarryItemTax = (row) =>
+    canBillingRowCarryItemTax(row, itemWiseTax, savedTaxedItemIdxs);
+  // with item-wise tax off the tax column stays only while a row saved with
+  // item tax is still on the transaction being edited
+  const showTaxColumn =
+    itemWiseTax || !!invoiceItems?.some((row) => canRowCarryItemTax(row));
 
   const { setValue, getValues } = form;
 
@@ -102,10 +115,11 @@ function InvoiceTable({
               rate: item?.rate,
               quantity: item?.quantity,
               discountAmount: item?.discountAmount,
-              taxPercent: item?.taxPercent,
+              taxPercent: canRowCarryItemTax(item)
+                ? item?.taxPercent
+                : NO_ITEM_TAX,
               rateType:
-                inventorySettings?.itemWiseTax &&
-                item?.taxPercent !== NO_ITEM_TAX
+                canRowCarryItemTax(item) && item?.taxPercent !== NO_ITEM_TAX
                   ? (item?.rateType ?? BILLING_RATE_TYPE.without)
                   : BILLING_RATE_TYPE.without,
               taxAmount: item?.taxAmount,
@@ -165,7 +179,7 @@ function InvoiceTable({
               <TableHead className="border-r border-border">
                 {t("discount")}
               </TableHead>
-              {inventorySettings?.itemWiseTax && (
+              {showTaxColumn && (
                 <TableHead className="border-r border-border">
                   {t("tax")}
                 </TableHead>
@@ -179,6 +193,8 @@ function InvoiceTable({
                 key={field.id}
                 editMode={editMode}
                 settings={inventorySettings}
+                showTaxColumn={showTaxColumn}
+                canCarryItemTax={canRowCarryItemTax(invoiceItems?.[index])}
                 transactionSettings={transactionSettings}
                 taxRate={taxRate}
                 itemField={field}
@@ -251,7 +267,7 @@ function InvoiceTable({
                       currencyFormatter(totalDiscountAmount)}
                   </BodySm>
                 </TableCell>
-                {inventorySettings?.itemWiseTax && (
+                {showTaxColumn && (
                   <TableCell className="bg-secondary py-0">
                     <BodySm className="font-medium text-default">
                       {totalTaxAmount > 0 && currencyFormatter(totalTaxAmount)}
