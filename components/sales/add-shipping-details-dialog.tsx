@@ -65,7 +65,11 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
   );
 
   function onSubmit(values) {
-    onSuccessForm({ ...values, contactNumber: values.contactNumber.trim() });
+    // also strips spaces from a number saved before spaces were blocked
+    onSuccessForm({
+      ...values,
+      contactNumber: String(values.contactNumber ?? "").replace(/\s/g, ""),
+    });
   }
   return (
     <Form {...form}>
@@ -142,7 +146,7 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
               // the API rejects a contact number shorter than 7 characters
               rules={{
                 validate: (value) => {
-                  const contactNumber = String(value ?? "").trim();
+                  const contactNumber = String(value ?? "").replace(/\s/g, "");
                   return (
                     !contactNumber ||
                     contactNumber.length >= CONTACT_NUMBER_MIN_LENGTH ||
@@ -160,8 +164,10 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
                       autoComplete="off"
                       maxLength={15}
                       {...field}
+                      // digits and "+" only: the API counts spaces against
+                      // the number, so a spaced number fails on save
                       onChange={(e) =>
-                        field.onChange(e.target.value.replace(/[^0-9 +]/g, ""))
+                        field.onChange(e.target.value.replace(/[^0-9+]/g, ""))
                       }
                     />
                   </FormControl>
