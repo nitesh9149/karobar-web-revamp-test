@@ -401,9 +401,10 @@ export function AddTransactionDropdownMenu({
               {t("deliveryNote")}
             </DropdownMenuItemLink>
           )}
+        {/* `hideSales`/`hidePurchase` only drop the invoice items (the dashboard
+            has its own buttons for those), never the orders. */}
         {isSalesPurchaseOrderEnabled &&
           !isPersonalFinance &&
-          !hideSales &&
           isPermissionCreateSale && (
             <DropdownMenuItemLink
               type="sales-order"
@@ -450,7 +451,6 @@ export function AddTransactionDropdownMenu({
           )}
         {isSalesPurchaseOrderEnabled &&
           !isPersonalFinance &&
-          !hidePurchase &&
           isPermissionCreatePurchase && (
             <DropdownMenuItemLink
               type="purchase-order"

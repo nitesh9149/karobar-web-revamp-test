@@ -100,6 +100,8 @@ import {
   createEmptyBillingItem,
   getSavedBillingItemTotals,
   NO_ITEM_TAX,
+  canBillingRowCarryItemTax,
+  getSavedTaxedItemIdxs,
   toItemTaxPercent,
 } from "./invoice-form-utils";
 import {
@@ -116,6 +118,7 @@ import {
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useRemoteFeatureEnabled } from "@/hooks/use-remote-feature-flag";
 import { ConfirmTransactionDialog } from "./confirm-transaction-diloag";
 import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
 import AddShippingDetailsDialog from "./add-shipping-details-dialog";
@@ -237,6 +240,18 @@ function CreateEditInvoiceForm({
     isSalesOrder ||
     isPurchaseOrder;
 
+  // item-wise tax switched off remotely behaves as if the setting were off;
+  // `inventorySettings` below is handed to the invoice table, so it carries
+  // the effective value to the rows too
+  const isItemWiseTaxRemoteEnabled = useRemoteFeatureEnabled("item_wise_tax");
+  // while a transaction is edited, the rows it was saved with item tax keep
+  // their tax flow (tax select, taxed amount, tax in the payload) even with
+  // item-wise tax off; every other row bills as the setting says
+  const savedTaxedItemIdxs = useMemo(
+    () => (editMode ? getSavedTaxedItemIdxs(transactionDetail) : []),
+    [editMode, transactionDetail],
+  );
+
   const {
     inventorySettings,
     taxRate,
@@ -252,7 +267,8 @@ function CreateEditInvoiceForm({
         taxRate: settings.taxRate,
         inventorySettings: {
           itemWiseDiscount: inventorySettings.itemWiseDiscount,
-          itemWiseTax: inventorySettings.itemWiseTax,
+          itemWiseTax:
+            isItemWiseTaxRemoteEnabled && !!inventorySettings.itemWiseTax,
           lowStockWarning: inventorySettings.lowStockWarning ?? false,
           directBarcodeScan: inventorySettings.directBarcodeScan ?? false,
           enableBarcodeScan: inventorySettings.enableBarcodeScan ?? false,
@@ -478,10 +494,16 @@ function CreateEditInvoiceForm({
   // taxing the items and the whole transaction at once double counts the tax,
   // but it is only ever a warning, the invoice still saves
   const showBothTaxLevelsWarning =
-    !!inventorySettings?.itemWiseTax &&
     taxPercent !== NO_ITEM_TAX &&
     !!invoiceItems?.some(
-      (item) => item?.taxPercent && item.taxPercent !== NO_ITEM_TAX,
+      (item) =>
+        canBillingRowCarryItemTax(
+          item,
+          inventorySettings?.itemWiseTax,
+          savedTaxedItemIdxs,
+        ) &&
+        item?.taxPercent &&
+        item.taxPercent !== NO_ITEM_TAX,
     );
 
   const roundOffValue = form.watch("roundOff");
@@ -1208,9 +1230,13 @@ function CreateEditInvoiceForm({
         discountAmount,
         secondaryUnit,
       } = billingItem;
-      // with item-wise tax off no row is taxed, so none sends tax fields
+      // with item-wise tax off only a row saved with item tax sends tax fields
       const hasItemTax =
-        !!inventorySettings?.itemWiseTax &&
+        canBillingRowCarryItemTax(
+          billingItem,
+          inventorySettings?.itemWiseTax,
+          savedTaxedItemIdxs,
+        ) &&
         taxPercent !== NO_ITEM_TAX &&
         !!taxPercent;
       // the tax settings key each name by its rate, while the schema has
@@ -1636,6 +1662,7 @@ function CreateEditInvoiceForm({
               type={type}
               editMode={editMode || hasTransactionIdxInParam}
               inventorySettings={inventorySettings}
+              savedTaxedItemIdxs={savedTaxedItemIdxs}
               transactionSettings={transactionSettings}
               taxRate={taxRate}
               transactionDetail={transactionDetail}

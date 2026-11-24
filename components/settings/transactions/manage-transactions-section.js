@@ -16,6 +16,9 @@ import { useUpdateTransactionSettings } from "@/query-mutations/transaction-sett
 import Link from "next/link";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useRemoteFeatureEnabled } from "@/hooks/use-remote-feature-flag";
+import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
+import { useSalesPurchaseOrderEnabled } from "@/hooks/use-sales-purchase-order-enabled";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
@@ -74,6 +77,24 @@ export const ManageTransactionsSection = () => {
     isPermissionCreatePurchase ||
     isPermissionEditPurchase ||
     isPermissionViewPurchase;
+
+  // a feature switched off in the remote config can't be turned on here
+  const isDeliveryNoteRemoteEnabled = useRemoteFeatureEnabled("delivery_note");
+  const isSalesPurchaseOrderRemoteEnabled = useRemoteFeatureEnabled(
+    "sales_purchase_order",
+  );
+
+  // prefixes of a transaction type that is switched off (remotely or in the
+  // business settings) aren't listed either
+  const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
+  const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
+  const featureEnabled = {
+    delivery_note: isDeliveryNoteEnabled,
+    sales_purchase_order: isSalesPurchaseOrderEnabled,
+  };
+  const visiblePrefixLinks = prefixLinks.filter(
+    ({ feature }) => !feature || featureEnabled[feature],
+  );
 
   const hasPermissionForTransactions =
     isPermissionCreateSale ||
@@ -169,7 +190,7 @@ export const ManageTransactionsSection = () => {
             {transactionSettings?.enableTransactionPrefixes && (
               <>
                 <CardSeparator />
-                {prefixLinks.map(({ title, href }) => {
+                {visiblePrefixLinks.map(({ title, href }) => {
                   return (
                     <Link
                       key={href}
@@ -200,8 +221,8 @@ export const ManageTransactionsSection = () => {
           <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
             {getTransactionOptions(
               canEnableOtherIncomeTransaction,
-              canEnableDeliveryNote,
-              canEnableSalesPurchaseOrder,
+              isDeliveryNoteRemoteEnabled && canEnableDeliveryNote,
+              isSalesPurchaseOrderRemoteEnabled && canEnableSalesPurchaseOrder,
             )
               .filter(Boolean)
               .map(({ title, value, mutateValue, trackingName }) => (
@@ -457,13 +478,16 @@ const prefixLinks = [
   {
     title: "salesOrderPrefix",
     href: "/settings/feature-settings/transactions/prefix/sales-order",
+    feature: "sales_purchase_order",
   },
   {
     title: "purchaseOrderPrefix",
     href: "/settings/feature-settings/transactions/prefix/purchase-order",
+    feature: "sales_purchase_order",
   },
   {
     title: "deliveryNotePrefix",
     href: "/settings/feature-settings/transactions/prefix/delivery-note",
+    feature: "delivery_note",
   },
 ];

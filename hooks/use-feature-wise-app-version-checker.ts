@@ -1,18 +1,11 @@
 import { useUserStore } from "@/stores/user";
-import { useFirebaseRemoteConfigCountryWise } from "./use-firestore";
-
-interface FirebaseRemoteConfig {
-  feature_flags?: Record<string, unknown>;
-}
-
-type featuresUnionType =
-  | "bill_gallery"
-  | "connect_ips"
-  | "notebook"
-  | "photo_in_adjust_balance"; // Extend this union type with possible feature names
+import {
+  useRemoteFeatureFlags,
+  type RemoteFeature,
+} from "./use-remote-feature-flag";
 
 interface UseFeatureWiseAppVersionCheckerProps {
-  features: featuresUnionType[];
+  features: RemoteFeature[];
 }
 
 /**
@@ -36,14 +29,10 @@ const useFeatureWiseAppVersionChecker = ({
   features,
 }: UseFeatureWiseAppVersionCheckerProps) => {
   const {
-    data: config,
+    featureFlags: feature_flags,
     loading,
     error,
-  } = useFirebaseRemoteConfigCountryWise() as {
-    data: FirebaseRemoteConfig | null;
-    loading: boolean;
-    error: unknown;
-  };
+  } = useRemoteFeatureFlags();
 
   const user = useUserStore((state) => state.user);
 
@@ -54,13 +43,6 @@ const useFeatureWiseAppVersionChecker = ({
     user?: string | null;
     platform?: string | null;
     version?: string | null;
-  }>;
-
-  const feature_flags = config?.feature_flags as unknown as Array<{
-    feature: featuresUnionType;
-    enabled: boolean;
-    android?: string;
-    ios?: string;
   }>;
 
   /**

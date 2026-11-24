@@ -5,6 +5,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { BarcodeSection } from "./barcode";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
@@ -67,7 +68,7 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
     })),
   );
   const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
-  const itemWiseTax = !!inventorySettings?.itemWiseTax;
+  const itemWiseTax = useItemWiseTaxEnabled();
   const isTaxApplied = isItemTaxApplied(itemDetail, itemWiseTax);
   const taxTypeSuffix = (withTax) =>
     isTaxApplied ? t(getPriceTaxTypeLabel(withTax)) : null;

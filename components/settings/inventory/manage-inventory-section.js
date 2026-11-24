@@ -48,6 +48,7 @@ import { useShallow } from "zustand/react/shallow";
 import { debounce, snakeToCamelCase } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useRemoteFeatureEnabled } from "@/hooks/use-remote-feature-flag";
 import mixpanel from "@/lib/mixpanel";
 
 import { useTranslation } from "@/lib/next-i18next";
@@ -77,6 +78,9 @@ export const ManageInventorySections = () => {
 
   const isPermissionViewItemCategory =
     useStaffPermissionCheck("view_item_category");
+
+  // a feature switched off in the remote config can't be turned on here
+  const isItemWiseTaxRemoteEnabled = useRemoteFeatureEnabled("item_wise_tax");
 
   return (
     <>
@@ -210,7 +214,7 @@ export const ManageInventorySections = () => {
                     />
                   </div>
                   {/* item wise tax sits right below the MRP setting */}
-                  {value === "mrp" && (
+                  {value === "mrp" && isItemWiseTaxRemoteEnabled && (
                     <ItemWiseTaxCard
                       inventorySettings={inventorySettings}
                       updateInventorySettings={updateInventorySettings}

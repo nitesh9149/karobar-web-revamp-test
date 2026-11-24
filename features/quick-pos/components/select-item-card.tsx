@@ -25,6 +25,7 @@ import {
   withQuickPosItemTotals,
 } from "../billing-item-utils";
 import { useToast } from "@/hooks/use-toast";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 
 const ImagePreview: any = ImagePreviewBase;
 
@@ -42,13 +43,13 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const quantityFormatter = useQuantityFormatter();
   const { toast } = useToast();
 
-  const { preventOutOfStockSale, itemWiseTax } = useBusinessStore(
+  const { preventOutOfStockSale } = useBusinessStore(
     useShallow((state) => ({
       preventOutOfStockSale:
         state.settings.inventorySettings?.preventOutOfStockSale,
-      itemWiseTax: !!state.settings.inventorySettings?.itemWiseTax,
     })),
   );
+  const itemWiseTax = useItemWiseTaxEnabled();
 
   const quantityLimit = getStockQuantityLimit(
     currentItem,

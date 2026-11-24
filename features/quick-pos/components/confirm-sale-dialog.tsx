@@ -39,6 +39,7 @@ import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useToast } from "@/hooks/use-toast";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { useTranslation } from "@/lib/next-i18next";
 import { useCreateOrUpdateSales } from "@/query-mutations/sales";
 import { useBusinessStore } from "@/stores/business";
@@ -135,25 +136,20 @@ const ConfirmSaleForm = ({
   const [isSaveAndPrint, setIsSaveAndPrint] = useState(false);
   const isTransactionDateLocked = useIsTransactionDateLocked();
 
-  const {
-    business,
-    invoiceSettings,
-    transactionSettings,
-    itemWiseTax,
-    taxRate,
-  } = useBusinessStore(
-    useShallow((state) => ({
-      business: state.business,
-      invoiceSettings: {
-        ...state.settings.invoiceSettings,
-        showRemarksOnInvoice:
-          state.settings.invoiceSettings.showRemarksOnInvoice ?? true,
-      },
-      transactionSettings: state.settings.transactionSettings,
-      itemWiseTax: !!state.settings.inventorySettings?.itemWiseTax,
-      taxRate: state.settings.taxRate,
-    })),
-  );
+  const { business, invoiceSettings, transactionSettings, taxRate } =
+    useBusinessStore(
+      useShallow((state) => ({
+        business: state.business,
+        invoiceSettings: {
+          ...state.settings.invoiceSettings,
+          showRemarksOnInvoice:
+            state.settings.invoiceSettings.showRemarksOnInvoice ?? true,
+        },
+        transactionSettings: state.settings.transactionSettings,
+        taxRate: state.settings.taxRate,
+      })),
+    );
+  const itemWiseTax = useItemWiseTaxEnabled();
 
   const currencyFormatter = useCurrencyPositionFormatter();
 

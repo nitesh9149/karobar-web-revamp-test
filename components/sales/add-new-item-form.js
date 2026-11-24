@@ -54,6 +54,7 @@ import { PlusIcon } from "../icons";
 import { Textarea } from "../ui/text-area";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { getBarcodeData } from "@/services/inventory";
 
 const AddNewItemDialogContent = ({ title, children, ...props }) => {
@@ -89,6 +90,7 @@ const AddnewItemForm = ({
       taxRate: state.settings?.taxRate,
     })),
   );
+  const itemWiseTax = useItemWiseTaxEnabled();
   const taxOptions = transformTaxOptions(taxRate);
 
   const addInventoryFormSchema = useAddInventoryFormSchema();
@@ -131,8 +133,7 @@ const AddnewItemForm = ({
   const watchItemType = form.watch("itemType");
   const watchTaxRate = form.watch("taxRate");
 
-  const isTaxRateApplied =
-    !!inventorySettings?.itemWiseTax && watchTaxRate !== NO_TAX_RATE;
+  const isTaxRateApplied = itemWiseTax && watchTaxRate !== NO_TAX_RATE;
 
   function handleTaxRateChange(previousTaxRate, nextTaxRate) {
     const wasTaxRateApplied = previousTaxRate !== NO_TAX_RATE;
@@ -355,7 +356,7 @@ const AddnewItemForm = ({
               </div>
 
               <hr className="w-full border-soft" />
-              {!!inventorySettings?.itemWiseTax && (
+              {itemWiseTax && (
                 <FormField
                   control={form.control}
                   name="taxRate"

@@ -31,6 +31,7 @@ import {
 } from "./invoice-form-utils";
 import { useToast } from "@/hooks/use-toast";
 import { useHotKeys } from "@/hooks/use-hot-keys";
+import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { authAxios } from "@/lib/axios";
@@ -162,7 +163,7 @@ const ScanBarcodeDialogContent = ({
     defaultValues: { code: "", items: [] },
   });
 
-  const itemWiseTax = !!inventorySettings?.itemWiseTax;
+  const itemWiseTax = useItemWiseTaxEnabled();
 
   const itemsForInvoice = form.watch("items").map((item) => {
     const defaultRate = isPurchase
