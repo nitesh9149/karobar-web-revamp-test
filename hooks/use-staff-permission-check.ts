@@ -22,3 +22,9 @@ export function useStaffPermissionCheck(permission: string | string[]) {
 export function useIsTransactionDateLocked() {
   return useStaffPermissionCheck("lock_transaction_date");
 }
+
+// Staff carrying this permission sell at the item's saved price: the rate on a
+// sales invoice row and in the quick POS billing item dialog cannot be edited.
+export function useIsSalesPriceEditingDisabled() {
+  return !!useStaffPermissionCheck("disable_sales_price_editing");
+}

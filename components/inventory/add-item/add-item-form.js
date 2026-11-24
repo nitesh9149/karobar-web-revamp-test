@@ -1029,6 +1029,7 @@ export const PricesDropdownInput = ({
   onChange,
   placeholder,
   unit,
+  disabled = false,
   ...props
 }) => {
   const { t } = useTranslation();
@@ -1043,6 +1044,7 @@ export const PricesDropdownInput = ({
           placeholder={placeholder}
           // the unit and tax dropdown take up the end of the input
           endIcon={null}
+          disabled={disabled}
           {...props}
         />
       </FormControl>
@@ -1055,8 +1057,9 @@ export const PricesDropdownInput = ({
         <Select
           onValueChange={(val) => onChange({ ...value, taxType: val })}
           value={value?.taxType}
+          disabled={disabled}
         >
-          <SelectPrimitive.Trigger className="h-full bg-surface flex items-center justify-start gap-1 px-2 py-2 hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+          <SelectPrimitive.Trigger className="h-full bg-surface flex items-center justify-start gap-1 px-2 py-2 hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:hover:bg-surface">
             <SelectValue />
             <SelectPrimitive.Icon>
               <ChevronDown />

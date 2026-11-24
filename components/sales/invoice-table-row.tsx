@@ -37,6 +37,7 @@ import { usePartyWiseItemRate } from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { authAxios } from "@/lib/axios";
+import { useIsSalesPriceEditingDisabled } from "@/hooks/use-staff-permission-check";
 import {
   BILLING_RATE_TYPE,
   BILLING_RATE_TYPE_OPTIONS,
@@ -125,6 +126,11 @@ const InvoiceTableRow = ({
   const userOverriddenUnitRef = useRef(false);
 
   const isPurchase = type === "purchase" || type === "purchase-return";
+
+  // a sales invoice bills at the item's price for staff barred from editing
+  // it; the amount cell is locked too, since a typed amount rewrites the rate
+  const isSalesPriceEditingDisabled = useIsSalesPriceEditingDisabled();
+  const isRateLocked = type === "sale" && isSalesPriceEditingDisabled;
 
   const invoiceItems = form.watch("invoiceItems");
 
@@ -664,6 +670,7 @@ const InvoiceTableRow = ({
               <InvoiceInputCell
                 value={field.value}
                 name="rate"
+                disabled={isRateLocked}
                 showRateType={hasItemTax}
                 rateType={rateType}
                 rateBreakdown={
@@ -925,7 +932,10 @@ const InvoiceTableRow = ({
               <InvoiceInputCell
                 value={field.value}
                 name="amount"
-                disabled={Number(invoiceItems[index]?.discountPercent) === 100}
+                disabled={
+                  isRateLocked ||
+                  Number(invoiceItems[index]?.discountPercent) === 100
+                }
                 className="border-r-0 pr-[1px]"
                 lastCell={true}
                 priceBreakdown={
@@ -1112,6 +1122,10 @@ const InvoiceInputCell = React.forwardRef<
 
     const hasTaxAmount = Number(taxAmount) > 0;
 
+    // a locked amount fades its value and currency; the breakdown icon and the
+    // delete button stay usable, so they keep full strength
+    const isAmountDisabled = name === "amount" && !!props.disabled;
+
     const showInfoIcon =
       !!(
         inventorySettings?.partyWiseItemRate &&
@@ -1143,19 +1157,37 @@ const InvoiceInputCell = React.forwardRef<
           "relative p-0 h-12 border-border border",
           // the stacked cells need the extra room for their second line
           ((name === "rate" && showRateType) || name === "tax") && "h-14",
+          // the faded input lets the row's hover shade through otherwise
+          isAmountDisabled && "bg-background",
           className,
         )}
       >
         {name === "amount" && (
-          <span className="absolute text-default inset-y-0 left-3 flex items-center pointer-events-none">
+          <span
+            className={cn(
+              "absolute text-default inset-y-0 left-3 flex items-center pointer-events-none",
+              isAmountDisabled && "opacity-60",
+            )}
+          >
             {startIcon}
           </span>
         )}
         {name === "rate" ? (
           // the minimum width leaves the value room beside the currency and
           // the info icons
-          <div className="flex flex-col min-w-[10.5rem] h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
-            <div className="relative flex-grow min-h-0">
+          <div
+            className={cn(
+              "flex flex-col min-w-[10.5rem] h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus",
+              props.disabled && "cursor-not-allowed hover:bg-background",
+            )}
+          >
+            {/* a locked rate fades its value, currency and icons, not the cell */}
+            <div
+              className={cn(
+                "relative flex-grow min-h-0",
+                props.disabled && "opacity-60",
+              )}
+            >
               {startIcon && (
                 <span className="absolute text-default inset-y-0 left-3 flex items-center pointer-events-none">
                   {startIcon}
@@ -1168,7 +1200,7 @@ const InvoiceInputCell = React.forwardRef<
                 className={cn(
                   // py-0 keeps the value centred in the row against the
                   // currency affixes, which centre on the same box
-                  "px-3 py-0 w-full h-full rounded-none outline-none bg-transparent hover:bg-transparent focus:ring-0 focus:ring-transparent focus:ring-offset-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+                  "px-3 py-0 w-full h-full rounded-none outline-none bg-transparent hover:bg-transparent focus:ring-0 focus:ring-transparent focus:ring-offset-0 disabled:cursor-not-allowed [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
                   startIcon && "pl-10",
                   // room for whatever sits on the right, reserved even while
                   // the breakdown icon is hidden so the value never shifts
@@ -1209,12 +1241,22 @@ const InvoiceInputCell = React.forwardRef<
               )}
             </div>
             {showRateType && (
-              <Select value={rateType} onValueChange={onRateTypeChange}>
+              <Select
+                value={rateType}
+                onValueChange={onRateTypeChange}
+                // switching the pricing mode rewrites the rate too
+                disabled={!!props.disabled}
+              >
                 {/* self-start keeps the chevron next to the label instead of
                     stretching it across the cell */}
                 <SelectTrigger
                   intent="ghost"
-                  className="flex-shrink-0 self-start w-auto h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
+                  className={cn(
+                    "flex-shrink-0 self-start w-auto h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0",
+                    // faded like the value above instead of the trigger's
+                    // own disabled fill
+                    "disabled:bg-transparent disabled:text-default-secondary disabled:opacity-60",
+                  )}
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -1376,6 +1418,8 @@ const InvoiceInputCell = React.forwardRef<
               name === "amount" &&
                 priceBreakdown &&
                 (endIcon ? "pr-[5.75rem]" : "pr-[4.5rem]"),
+              isAmountDisabled &&
+                "opacity-60 cursor-not-allowed hover:bg-background",
               name === "rate" && startIcon && "pl-10",
               name === "rate" && endIcon && "pr-10",
               name === "rate" && endIcon && showInfoIcon && "pr-14",
@@ -1390,6 +1434,7 @@ const InvoiceInputCell = React.forwardRef<
             className={cn(
               "absolute text-default inset-y-0 right-[38px] flex items-center pointer-events-none",
               priceBreakdown && "right-[66px]",
+              isAmountDisabled && "opacity-60",
             )}
           >
             {endIcon}
@@ -1474,13 +1519,15 @@ const DiscountCell = ({
           </span>
         </div>
       ) : (
-        <div className="relative">
+        // fills the rest of the discount cell so the row's hover shade never
+        // shows in a gap beside it
+        <div className="relative flex-1 min-w-[9rem]">
           <span className="absolute left-3 inset-y-0 flex items-center">
             {startIcon}
           </span>
           <input
             className={cn(
-              "p-3 w-[9rem] h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+              "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
               startIcon && "pl-10",
               endIcon && "pr-10",
             )}

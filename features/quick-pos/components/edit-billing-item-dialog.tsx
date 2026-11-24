@@ -43,6 +43,7 @@ import {
   toItemTaxPercent,
 } from "@/components/sales/invoice-form-utils";
 import { useState } from "react";
+import { useIsSalesPriceEditingDisabled } from "@/hooks/use-staff-permission-check";
 import { getTaxRateName, isQuickPosItemTaxable } from "../billing-item-utils";
 
 const UnitsInputWIthSelect: any = UnitsInputWIthSelectBase;
@@ -150,7 +151,11 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   // the total amount as typed while it is being edited; null otherwise, when
   // the total shown is the one worked out from the rate
   const [typedAmount, setTypedAmount] = useState<string | null>(null);
-  const canEditAmount = quantity > 0 && Number(discountPercent) !== 100;
+  // staff barred from editing the sales price keep the item's rate; the total
+  // is locked too, since a typed total rewrites the rate
+  const isRateLocked = useIsSalesPriceEditingDisabled();
+  const canEditAmount =
+    !isRateLocked && quantity > 0 && Number(discountPercent) !== 100;
 
   // a typed total is what the item is worth, so the rate is worked back from
   // it, like the invoice billing table's amount cell; the discount follows
@@ -434,6 +439,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                         placeholder=""
                         value={value}
                         intent="transparent"
+                        disabled={isRateLocked}
                         onChange={(nextValue) => {
                           onChange(nextValue);
                           if (nextValue.price !== value.price) {
@@ -447,6 +453,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                         <InputWithCurrencyPrefix
                           value={value.price}
                           intent="transparent"
+                          disabled={isRateLocked}
                           onChange={(val) => {
                             onChange({ ...value, price: val });
                             recalculateDiscountForRate(val);
