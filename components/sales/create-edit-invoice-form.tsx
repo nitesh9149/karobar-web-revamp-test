@@ -473,10 +473,10 @@ function CreateEditInvoiceForm({
 
   const watchreceivedAmount = form.watch("receivedAmount");
 
-  // A purchase order with no advance is non-financial (like a quotation): no
-  // payment account is collected. Entering an advance ( > 0 ) makes it financial.
-  const isNonFinancialPurchaseOrder =
-    isPurchaseOrder && !(Number(watchreceivedAmount) > 0);
+  // An order with no advance is non-financial (like a quotation): no payment
+  // account is collected. Entering an advance ( > 0 ) makes it financial.
+  const isNonFinancialOrder =
+    (isSalesOrder || isPurchaseOrder) && !(Number(watchreceivedAmount) > 0);
 
   const totalAmountSum =
     Number(form.watch("totalAmount")) - Number(form.watch("receivedAmount"));
@@ -2376,33 +2376,31 @@ function CreateEditInvoiceForm({
                 )}
               </>
 
-              {!isQuotation &&
-                !isNonFinancialPurchaseOrder &&
-                !isDeliveryNote && (
-                  <li>
-                    <FormField
-                      control={form.control}
-                      name="paymentMode"
-                      render={({ field }) => (
-                        <FormItem className="flex-row gap-x-4 justify-between items-center">
-                          <FormLabel className="font-normal text-16 flex-shrink-0">
-                            {t("paymentMode")}
-                          </FormLabel>
-                          <div className="max-w-[250px] w-full relative flex flex-col gap-1">
-                            <FormControl>
-                              <PaymentSelect
-                                value={field.value}
-                                onChange={(value) => field.onChange(value)}
-                                options={paymentMethods}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </div>
-                        </FormItem>
-                      )}
-                    />
-                  </li>
-                )}
+              {!isQuotation && !isNonFinancialOrder && !isDeliveryNote && (
+                <li>
+                  <FormField
+                    control={form.control}
+                    name="paymentMode"
+                    render={({ field }) => (
+                      <FormItem className="flex-row gap-x-4 justify-between items-center">
+                        <FormLabel className="font-normal text-16 flex-shrink-0">
+                          {t("paymentMode")}
+                        </FormLabel>
+                        <div className="max-w-[250px] w-full relative flex flex-col gap-1">
+                          <FormControl>
+                            <PaymentSelect
+                              value={field.value}
+                              onChange={(value) => field.onChange(value)}
+                              options={paymentMethods}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+                </li>
+              )}
               {isShowDueDate && (
                 <li className="flex justify-between gap-3">
                   <FormField
