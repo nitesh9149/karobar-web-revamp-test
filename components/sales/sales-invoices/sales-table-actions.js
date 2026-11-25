@@ -107,11 +107,23 @@ function SalesTableActions({ children, idx, type, disableCreate = false }) {
     type === "purchase-order" ||
     type === "delivery-note";
 
+  // Duplicate (and the convert items nested with it) needs the create permission
+  const canCreateFromTransaction =
+    isPermissionCreateSaleOrPurchase && isSaleOrPurchaseOrEstimate;
+
+  // the trigger shows whenever at least one item in the menu would render, so
+  // a staff without edit/delete can still duplicate, convert or print a delivery
+  // note, and the menu never opens empty
+  const hasAnyAction =
+    isPermissionEditSaleOrPurchase ||
+    canCreateFromTransaction ||
+    canGenerateDeliveryNotePdf ||
+    isPermissionDeleteSaleOrPurchase;
+
   return (
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-        {(isPermissionEditSaleOrPurchase ||
-          isPermissionDeleteSaleOrPurchase) && (
+        {hasAnyAction && (
           <Tooltip>
             <DropdownMenuTrigger asChild>
               <TooltipTrigger asChild>{children}</TooltipTrigger>
@@ -132,7 +144,7 @@ function SalesTableActions({ children, idx, type, disableCreate = false }) {
             </DropdownMenuItem>
           )}
 
-          {isPermissionCreateSaleOrPurchase && isSaleOrPurchaseOrEstimate && (
+          {canCreateFromTransaction && (
             <>
               <DropdownMenuItem
                 onSelect={() =>
@@ -208,8 +220,9 @@ function SalesTableActions({ children, idx, type, disableCreate = false }) {
           )}
 
           {isPermissionDeleteSaleOrPurchase &&
-            ((isPermissionCreateSaleOrPurchase && isSaleOrPurchaseOrEstimate) ||
-              canGenerateDeliveryNotePdf) && <DropdownMenuSeparator />}
+            (canCreateFromTransaction || canGenerateDeliveryNotePdf) && (
+              <DropdownMenuSeparator />
+            )}
 
           {isPermissionDeleteSaleOrPurchase && (
             <AlertDialogDeleteInvoice
