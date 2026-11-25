@@ -183,6 +183,9 @@ const PartyStatementReportSection = () => {
     start_date: formatDateToISOWithTime(selectedDate.from),
     end_date: formatDateToISOWithTime(selectedDate.to, false),
     type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
+    // accounting view asks the API for debit/credit figures; normal view
+    // sends no mode at all (axios drops undefined params)
+    mode: isSwitchActive ? "accounting" : undefined,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
