@@ -446,28 +446,39 @@ function useSidebarOptions() {
   const isBillGalleryEnabled = useRemoteFeatureEnabled("bill_gallery");
   const isNotebookEnabled = useRemoteFeatureEnabled("notebook");
 
+  // With only the business setting off, the menu stays while delivery notes
+  // already exist so they can still be opened and converted. With the remote
+  // flag off or missing, the feature is hidden entirely.
+  const isDeliveryNoteRemoteEnabled = useRemoteFeatureEnabled("delivery_note");
   const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
 
   const { data: deliveryNoteData } = useInfiniteTransactions(
     { type: "delivery-note", page_size: 1 },
     {
       enabled:
-        !isDeliveryNoteEnabled && !isPersonalFinance && isPermissionViewSale,
+        isDeliveryNoteRemoteEnabled &&
+        !isDeliveryNoteEnabled &&
+        !isPersonalFinance &&
+        isPermissionViewSale,
     },
   );
 
   const hasDeliveryNotes = (deliveryNoteData?.pages?.[0]?.count ?? 0) > 0;
 
-  const isShowDeliveryNoteMenu = isDeliveryNoteEnabled || hasDeliveryNotes;
+  const isShowDeliveryNoteMenu =
+    isDeliveryNoteEnabled || (isDeliveryNoteRemoteEnabled && hasDeliveryNotes);
 
-  // Like delivery notes, an order menu stays visible while the setting is off
-  // as long as orders already exist, so they can still be opened and converted.
+  // Same for the order menus.
+  const isSalesPurchaseOrderRemoteEnabled = useRemoteFeatureEnabled(
+    "sales_purchase_order",
+  );
   const isSalesPurchaseOrderEnabled = useSalesPurchaseOrderEnabled();
 
   const { data: salesOrderData } = useInfiniteTransactions(
     { type: "sales-order", page_size: 1 },
     {
       enabled:
+        isSalesPurchaseOrderRemoteEnabled &&
         !isSalesPurchaseOrderEnabled &&
         !isPersonalFinance &&
         isPermissionViewSale,
@@ -478,6 +489,7 @@ function useSidebarOptions() {
     { type: "purchase-order", page_size: 1 },
     {
       enabled:
+        isSalesPurchaseOrderRemoteEnabled &&
         !isSalesPurchaseOrderEnabled &&
         !isPersonalFinance &&
         isPermissionViewPurchase,
@@ -487,9 +499,12 @@ function useSidebarOptions() {
   const hasSalesOrders = (salesOrderData?.pages?.[0]?.count ?? 0) > 0;
   const hasPurchaseOrders = (purchaseOrderData?.pages?.[0]?.count ?? 0) > 0;
 
-  const isShowSalesOrderMenu = isSalesPurchaseOrderEnabled || hasSalesOrders;
+  const isShowSalesOrderMenu =
+    isSalesPurchaseOrderEnabled ||
+    (isSalesPurchaseOrderRemoteEnabled && hasSalesOrders);
   const isShowPurchaseOrderMenu =
-    isSalesPurchaseOrderEnabled || hasPurchaseOrders;
+    isSalesPurchaseOrderEnabled ||
+    (isSalesPurchaseOrderRemoteEnabled && hasPurchaseOrders);
 
   const isShowReportsMenu =
     isPermissionViewBusinessStatusReports ||

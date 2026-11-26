@@ -36,6 +36,10 @@ import React, { Fragment, useState } from "react";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useDebounce } from "@/hooks/use-debounce";
 import {
+  useRemoteHiddenTransactionTypes,
+  withoutHiddenTransactionTypes,
+} from "@/hooks/use-remote-hidden-transaction-types";
+import {
   AddOrReduceBalanceForm,
   BalanceDialogContent,
   TransferBalanceForm,
@@ -124,7 +128,11 @@ function Transactions() {
     totalFetchedCount: transactions.length,
   });
 
-  const transactionTypes = getTransactionTypes(isPersonalFinance);
+  const hiddenTransactionTypes = useRemoteHiddenTransactionTypes();
+  const transactionTypes = withoutHiddenTransactionTypes(
+    getTransactionTypes(isPersonalFinance),
+    hiddenTransactionTypes,
+  );
 
   return isDefaultParams &&
     !transactionsQuery.isLoading &&

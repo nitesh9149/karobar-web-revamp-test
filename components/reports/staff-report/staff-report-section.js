@@ -51,6 +51,10 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { DateTooltip } from "@/components/date-tooltip";
 import { getEntryDate, getEntryDateLabel } from "./utils";
 import { BodySm } from "@/components/ui/typography";
+import {
+  useRemoteHiddenTransactionTypes,
+  withoutHiddenTransactionTypes,
+} from "@/hooks/use-remote-hidden-transaction-types";
 
 const entriesOptions = [
   { label: "createdEntries", value: "createdEntries" },
@@ -65,6 +69,16 @@ const StaffReportSection = () => {
     (state) => state.business.isPersonalFinance,
   );
   const [staff, setStaff] = useState(null);
+
+  const hiddenTransactionTypes = useRemoteHiddenTransactionTypes();
+  const transactionTypeOptions = useMemo(
+    () =>
+      withoutHiddenTransactionTypes(
+        staffReportTransactionTypes,
+        hiddenTransactionTypes,
+      ),
+    [hiddenTransactionTypes],
+  );
 
   // Pre-select the staff when navigated here with ?staff=<idx>&name=<name>
   // (e.g. from the staff list "View Staff Report" action).
@@ -137,7 +151,7 @@ const StaffReportSection = () => {
       totalDbRowCount: reportCount,
     });
 
-  const selectedTypeOption = staffReportTransactionTypes?.find(
+  const selectedTypeOption = transactionTypeOptions?.find(
     ({ value }) => value === selectedType,
   );
   const selectedActivityOption = entriesOptions.find(
@@ -286,7 +300,7 @@ const StaffReportSection = () => {
               <SelectValue placeholder={t("transactionType")} />
             </SelectTrigger>
             <SelectContent>
-              {staffReportTransactionTypes?.map(({ label, value }) => (
+              {transactionTypeOptions?.map(({ label, value }) => (
                 <SelectItemWithItemText key={label} value={value}>
                   {t(label)}
                 </SelectItemWithItemText>

@@ -601,7 +601,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                       {t("discount")}
                     </FormLabel>
 
-                    <div className="flex items-center gap-2 w-[65%]">
+                    <div className="flex items-center gap-2 w-[78%]">
                       <FormControl>
                         <PositiveDecimalInput
                           endIcon="%"
@@ -629,7 +629,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                       <span className="material-symbols-outlined text-icon-primary !text-18 flex-shrink-0">
                         link
                       </span>
-                      <div className="w-[59%] flex-shrink-0">
+                      <div className="w-1/2 flex-shrink-0">
                         <FormControl>
                           <InputWithCurrencyPrefix
                             intent="transparent"
@@ -667,7 +667,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                       <FormLabel className="font-medium flex-shrink-0">
                         {t("tax")}
                       </FormLabel>
-                      <div className="flex items-center gap-2 w-[65%]">
+                      <div className="flex items-center gap-2 w-[78%]">
                         <Select
                           value={value}
                           onValueChange={(selectedTaxPercent) => {
@@ -698,7 +698,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                             ))}
                           </SelectContent>
                         </Select>
-                        <div className="w-[59%] flex-shrink-0">
+                        <div className="w-1/2 flex-shrink-0">
                           <FormControl>
                             <InputWithCurrencyPrefix
                               disabled

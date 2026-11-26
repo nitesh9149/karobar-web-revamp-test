@@ -8,9 +8,10 @@ import {
 
 type TaxRateEntry = Record<string, string>;
 
-// only products are taxed item-wise, like the invoice billing table
+// products and services are both taxed item-wise, like the invoice billing
+// table
 export function isQuickPosItemTaxable(item, itemWiseTax: boolean) {
-  return !!itemWiseTax && item?.itemType === "product";
+  return !!itemWiseTax && !!item;
 }
 
 export function hasQuickPosItemTax(item, itemWiseTax: boolean) {

@@ -52,6 +52,7 @@ import {
 import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
 import { formatISO } from "date-fns";
 import { useIsTransactionDateLocked } from "@/hooks/use-staff-permission-check";
+import { useRemoteFeatureEnabled } from "@/hooks/use-remote-feature-flag";
 
 const { addBalance, reduceBalance } = TRANSACTION_TYPE;
 
@@ -232,7 +233,11 @@ function PartyAdjustBalanceForm({
 
   const watchedImages = form.watch("imageData.images") ?? [];
 
-  console.log("watched images: ", watchedImages);
+  // New photos need the photo_in_adjust_balance remote flag; photos already
+  // saved on an adjustment always stay visible.
+  const isPhotoEnabled = useRemoteFeatureEnabled("photo_in_adjust_balance");
+  const showImageField =
+    watchedImages.length > 0 || (isPhotoEnabled && isEditingEnabled);
 
   const currentAdjustmentAmount = decimalPlaceFormatter(
     Number(form.watch("adjustmentAmount") ?? 0),
@@ -354,14 +359,11 @@ function PartyAdjustBalanceForm({
                 </FormItem>
               )}
             />
-            {/* hide photo in party adjustment for now */}
-            {/* <FormField
-              control={form.control}
-              name="imageData"
-              render={({ field: { value, onChange } }) =>
-                !isEditingEnabled && watchedImages.length === 0 ? (
-                  <></>
-                ) : (
+            {showImageField && (
+              <FormField
+                control={form.control}
+                name="imageData"
+                render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <Label>{t("attachImages")}</Label>
                     <MultiImageUploadWithDeletedImagesId
@@ -373,9 +375,9 @@ function PartyAdjustBalanceForm({
                       onClose={() => setHideDialogOnImagePreview?.(false)}
                     />
                   </FormItem>
-                )
-              }
-            /> */}
+                )}
+              />
+            )}
 
             {!!isEditingEnabled && (
               <div className="flex flex-col gap-y-3 p-6 bg-tertiary rounded-4">

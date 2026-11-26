@@ -75,6 +75,10 @@ import {
 } from "@/features/transaction/constants";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
+import {
+  useRemoteHiddenTransactionTypes,
+  withoutHiddenTransactionTypes,
+} from "@/hooks/use-remote-hidden-transaction-types";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -96,7 +100,11 @@ function PartiesRelatedTransactions({ partyType }) {
     (state) => state.business.isPersonalFinance,
   );
   const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
-  const filterByOptions = getFilterByOptions(isPartyWiseExpenseEnabled);
+  const hiddenTransactionTypes = useRemoteHiddenTransactionTypes();
+  const filterByOptions = withoutHiddenTransactionTypes(
+    getFilterByOptions(isPartyWiseExpenseEnabled),
+    hiddenTransactionTypes,
+  );
 
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);

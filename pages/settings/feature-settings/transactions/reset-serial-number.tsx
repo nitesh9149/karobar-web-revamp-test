@@ -41,6 +41,10 @@ import * as z from "zod";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import {
+  useRemoteHiddenTransactionTypes,
+  withoutHiddenTransactionTypes,
+} from "@/hooks/use-remote-hidden-transaction-types";
 
 type PrefixNumber = {
   prefix: string;
@@ -85,7 +89,12 @@ const ResetSerialNumber = () => {
     "edit_income_expense",
   );
 
-  const filteredButtonsList = buttonsList.filter((list) => {
+  const hiddenTransactionTypes = useRemoteHiddenTransactionTypes();
+
+  const filteredButtonsList = withoutHiddenTransactionTypes(
+    buttonsList,
+    hiddenTransactionTypes,
+  ).filter((list) => {
     if (
       list.value === "sale" ||
       list.value === "sale-return" ||

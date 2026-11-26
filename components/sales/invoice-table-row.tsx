@@ -197,7 +197,8 @@ const InvoiceTableRow = ({
     cumulativeQuantity > availableStock;
 
   const taxPercent = invoiceItems[index]?.taxPercent;
-  const isTaxableItem = selectedItem?.item_type === "product";
+  // any picked item, product or service, can be taxed; an empty row cannot
+  const isTaxableItem = !!selectedItem?.idx;
   const hasItemTax =
     !!canCarryItemTax && isTaxableItem && taxPercent !== NO_ITEM_TAX;
   // the tax the row is worked out with: none for a row that cannot carry item
@@ -1288,8 +1289,8 @@ const InvoiceInputCell = React.forwardRef<
             <Select value={value} {...props}>
               <SelectTrigger
                 intent="ghost"
-                // a service row, or a new row while item-wise tax is off,
-                // cannot be taxed, so the cell reads as inert
+                // a row with no item, or a new row while item-wise tax is
+                // off, cannot be taxed, so the cell reads as inert
                 disabled={!!props.disabled}
                 className={cn(
                   "flex-grow min-h-0 w-full p-3 bg-transparent rounded-none outline-none text-16 font-normal hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0",
