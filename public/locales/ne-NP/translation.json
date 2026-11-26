@@ -1959,5 +1959,18 @@
   "taxRateAddedSuccessfully": "करको दर सफलतापूर्वक थपियो",
   "incTax": "कर सहित",
   "excTax": "कर बाहेक",
-  "oneMonthPlanFill": "{{ plan }} - 1 महिना"
+  "oneMonthPlanFill": "{{ plan }} - 1 महिना",
+  "subtotalBreakdown": "उपजम्माको विवरण",
+  "rateIncTaxFill": "दर ({{ tax }} सहित)",
+  "baseRateExcTaxFill": "{{ tax }} नजोडिएको सुरुको दर",
+  "priceBreakdown": "मूल्य विवरण",
+  "discountAmount": "छुट रकम",
+  "totalItemAmount": "सामानको जम्मा रकम",
+  "totalDiscountAmount": "सामानको जम्मा रकम",
+  "totalTaxAmount": "जम्मा कर रकम",
+  "createFirstPurchaseOrder": "आफ्नो पहिलो खरिद अर्डर बनाउनुहोस्",
+  "clickToCreatePurchaseOrder": "आफ्नो पहिलो खरिद अर्डर बनाउनुहोस् बटनमा click गर्नुहोस् आफ्ना कारोबारहरू मिलाउन सुरु गर्नुहोस्",
+  "createNewPurchaseOrder": "नयाँ खरिद अर्डर बनाउनुहोस्",
+  "havingTroubleLoggingIn": "लगइन गर्न समस्या भइरहेको छ?",
+  "connectUsOn": "हामीसँग जोडिनुहोस्"
 }
