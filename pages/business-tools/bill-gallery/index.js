@@ -33,6 +33,10 @@ import {
 import { GalleryBillDialogContent } from "@/components/sales/gallery-bill-preview";
 import { useInView } from "react-intersection-observer";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import {
+  useRemoteHiddenTransactionTypes,
+  withoutHiddenTransactionTypes,
+} from "@/hooks/use-remote-hidden-transaction-types";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "@/lib/next-i18next";
@@ -216,46 +220,53 @@ function useTransactionTypes() {
 
   const isPersonalFinance = business?.isPersonalFinance;
 
-  return [
-    { label: t("allTransactions"), value: ALL_TRANSACTIONS },
-    hasViewSalePerm && !isPersonalFinance
-      ? { label: t("sales"), value: "sale" }
-      : null,
-    hasViewPurchasePerm && !isPersonalFinance
-      ? { label: t("purchase"), value: "purchase" }
-      : null,
-    hasViewSalePerm ? { label: t("paymentIn"), value: "payment-in" } : null,
-    hasViewPurchasePerm
-      ? { label: t("paymentOut"), value: "payment-out" }
-      : null,
-    hasViewSalePerm && !isPersonalFinance
-      ? { label: t("salesReturn"), value: "sale-return" }
-      : null,
-    hasViewPurchasePerm && !isPersonalFinance
-      ? { label: t("purchaseReturn"), value: "purchase-return" }
-      : null,
-    hasViewSalePerm && !isPersonalFinance
-      ? { label: t("quotation"), value: "estimate" }
-      : null,
-    hasViewSalePerm && !isPersonalFinance
-      ? { label: t("deliveryNote"), value: "delivery-note" }
-      : null,
-    hasViewSalePerm && !isPersonalFinance
-      ? { label: t("salesOrder"), value: "sales-order" }
-      : null,
-    hasViewPurchasePerm && !isPersonalFinance
-      ? { label: t("purchaseOrder"), value: "purchase-order" }
-      : null,
-    hasViewIncomeExpensePerm ? { label: t("expense"), value: "expense" } : null,
-    hasViewIncomeExpensePerm ? { label: t("income"), value: "income" } : null,
-    hasViewAccountPerm ? { label: t("addMoney"), value: "add-money" } : null,
-    hasViewAccountPerm
-      ? { label: t("reduceMoney"), value: "reduce-money" }
-      : null,
-    hasViewAccountPerm
-      ? { label: t("transferBalance"), value: "transfer-balance" }
-      : null,
-  ].filter(Boolean);
+  const hiddenTransactionTypes = useRemoteHiddenTransactionTypes();
+
+  return withoutHiddenTransactionTypes(
+    [
+      { label: t("allTransactions"), value: ALL_TRANSACTIONS },
+      hasViewSalePerm && !isPersonalFinance
+        ? { label: t("sales"), value: "sale" }
+        : null,
+      hasViewPurchasePerm && !isPersonalFinance
+        ? { label: t("purchase"), value: "purchase" }
+        : null,
+      hasViewSalePerm ? { label: t("paymentIn"), value: "payment-in" } : null,
+      hasViewPurchasePerm
+        ? { label: t("paymentOut"), value: "payment-out" }
+        : null,
+      hasViewSalePerm && !isPersonalFinance
+        ? { label: t("salesReturn"), value: "sale-return" }
+        : null,
+      hasViewPurchasePerm && !isPersonalFinance
+        ? { label: t("purchaseReturn"), value: "purchase-return" }
+        : null,
+      hasViewSalePerm && !isPersonalFinance
+        ? { label: t("quotation"), value: "estimate" }
+        : null,
+      hasViewSalePerm && !isPersonalFinance
+        ? { label: t("deliveryNote"), value: "delivery-note" }
+        : null,
+      hasViewSalePerm && !isPersonalFinance
+        ? { label: t("salesOrder"), value: "sales-order" }
+        : null,
+      hasViewPurchasePerm && !isPersonalFinance
+        ? { label: t("purchaseOrder"), value: "purchase-order" }
+        : null,
+      hasViewIncomeExpensePerm
+        ? { label: t("expense"), value: "expense" }
+        : null,
+      hasViewIncomeExpensePerm ? { label: t("income"), value: "income" } : null,
+      hasViewAccountPerm ? { label: t("addMoney"), value: "add-money" } : null,
+      hasViewAccountPerm
+        ? { label: t("reduceMoney"), value: "reduce-money" }
+        : null,
+      hasViewAccountPerm
+        ? { label: t("transferBalance"), value: "transfer-balance" }
+        : null,
+    ].filter(Boolean),
+    hiddenTransactionTypes,
+  );
 }
 
 function GallerySkeleton() {

@@ -63,7 +63,6 @@ import { Slot } from "@radix-ui/react-slot";
 import { useTranslation } from "@/lib/next-i18next";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useIsTransactionDateLocked } from "@/hooks/use-staff-permission-check";
-import { useRemoteFeatureEnabled } from "@/hooks/use-remote-feature-flag";
 
 const BalanceDialogContent = ({ title, children, hidden, ...props }) => {
   const { t } = useTranslation();
@@ -269,12 +268,6 @@ function TransferBalanceForm({
     "imageData.images",
   ]);
 
-  const isPhotoEnabled = useRemoteFeatureEnabled("photo_in_adjust_balance");
-
-  // photos already attached always stay visible; new ones only while editable
-  // and while the feature is switched on in the remote config
-  const showImageField = images.length > 0 || (isPhotoEnabled && !disableField);
-
   return (
     <>
       <Form {...form}>
@@ -370,7 +363,7 @@ function TransferBalanceForm({
                 )}
               />
 
-              {!showImageField ? null : (
+              {disableField && images.length === 0 ? null : (
                 <FormField
                   control={form.control}
                   name="imageData"
@@ -631,13 +624,6 @@ function AddOrReduceBalanceForm({
     "imageData.images",
   ]);
 
-  const isPhotoEnabled = useRemoteFeatureEnabled("photo_in_adjust_balance");
-
-  // photos already attached always stay visible; new ones only while editable
-  // and while the feature is switched on in the remote config
-  const showImageField =
-    watchedImages.length > 0 || (isPhotoEnabled && !disableField);
-
   return (
     <>
       <Form {...form}>
@@ -760,7 +746,7 @@ function AddOrReduceBalanceForm({
                   show ImageUploadField. Once user enters into editable mode, then user should be able to add or remove images. In order
                   to achieve that, we conditionally render ImageUploadField using disableField and Images count */}
 
-              {!showImageField ? null : (
+              {disableField && watchedImages.length === 0 ? null : (
                 <FormField
                   control={form.control}
                   name="imageData"

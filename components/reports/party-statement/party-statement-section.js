@@ -57,6 +57,10 @@ import {
 import { getTransactionTypes } from "@/features/payment-accounts/components/transactions";
 import mixpanel from "@/lib/mixpanel";
 import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
+import {
+  useRemoteHiddenTransactionTypes,
+  withoutHiddenTransactionTypes,
+} from "@/hooks/use-remote-hidden-transaction-types";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -75,7 +79,11 @@ const PartyStatementReportSection = () => {
   const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
 
   // legacy expenses have no party, so they never show up in a party statement
-  const transactionTypes = getTransactionTypes(isPersonalFinance).filter(
+  const hiddenTransactionTypes = useRemoteHiddenTransactionTypes();
+  const transactionTypes = withoutHiddenTransactionTypes(
+    getTransactionTypes(isPersonalFinance),
+    hiddenTransactionTypes,
+  ).filter(
     ({ value }) =>
       isPartyWiseExpenseEnabled || value !== TRANSACTION_TYPE.expense,
   );

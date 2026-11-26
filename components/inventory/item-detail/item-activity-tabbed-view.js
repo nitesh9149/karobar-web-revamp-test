@@ -45,12 +45,21 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import {
+  useRemoteHiddenTransactionTypes,
+  withoutHiddenTransactionTypes,
+} from "@/hooks/use-remote-hidden-transaction-types";
 
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
   const { t } = useTranslation();
   const itemId = router.query.id;
   const [search, setSearch] = useState("");
+  const hiddenTransactionTypes = useRemoteHiddenTransactionTypes();
+  const filterOptions = withoutHiddenTransactionTypes(
+    itemActivityFilterOptions,
+    hiddenTransactionTypes,
+  );
   const [filter, setFilter] = useState(itemActivityFilterOptions[0].value);
   const [sortBy, setSortBy] = useState(itemActivitySortOptions[0].value);
   const debouncedSearch = useDebounce(search);
@@ -128,7 +137,7 @@ export function ItemActivityTabbedView({ item }) {
                       value={filter}
                       onValueChange={setFilter}
                     >
-                      {itemActivityFilterOptions.map(({ label, value }) => (
+                      {filterOptions.map(({ label, value }) => (
                         <DropdownMenuRadioItem key={value} value={value}>
                           {t(label)}
                         </DropdownMenuRadioItem>
