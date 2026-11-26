@@ -1972,5 +1972,9 @@
   "clickToCreatePurchaseOrder": "Click on the Create New Purchase Order button and start managing your transactions.",
   "createNewPurchaseOrder": "Create New Purchase Order",
   "havingTroubleLoggingIn": "Having trouble logging in?",
-  "connectUsOn": "Connect us on"
+  "connectUsOn": "Connect us on",
+  "ratePricePerUnit": "Rate (Price per unit)",
+  "amountSummary": "Amount Summary",
+  "baseRateTimesQty": "(Base Rate × Qty)",
+  "rateTimesQty": "(Rate × Qty)"
 }
