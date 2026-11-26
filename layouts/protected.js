@@ -325,6 +325,9 @@ const salesPurchaseOrderRestrictedRoutes = [
   "/settings/feature-settings/transactions/prefix/purchase-order",
 ];
 
+// tax rates only exist for item-wise tax, gated by the item_wise_tax remote flag
+const itemWiseTaxRestrictedRoutes = ["/settings/taxes"];
+
 const referralTypeRestrictedRoutes = {
   refer_and_earn: ["/refer-and-win"],
 };
@@ -357,6 +360,8 @@ function ProtectedLayout({ children }) {
     useRemoteFeatureEnabled("sales_purchase_order") || isRemoteConfigLoading;
   const isPartyInExpenseRemoteEnabled =
     useRemoteFeatureEnabled("party_in_expense") || isRemoteConfigLoading;
+  const isItemWiseTaxRemoteEnabled =
+    useRemoteFeatureEnabled("item_wise_tax") || isRemoteConfigLoading;
 
   const isPartyWiseExpenseAvailable =
     region.enablePartyWiseExpenseAndVat && isPartyInExpenseRemoteEnabled;
@@ -396,6 +401,11 @@ function ProtectedLayout({ children }) {
   const isSalesPurchaseOrderRestrictedRoute =
     salesPurchaseOrderRestrictedRoutes.includes(router.pathname) ||
     salesPurchaseOrderRestrictedRoutes.includes(asPathWithoutQuery);
+
+  const isItemWiseTaxRouteDisabled =
+    !isItemWiseTaxRemoteEnabled &&
+    (itemWiseTaxRestrictedRoutes.includes(router.pathname) ||
+      itemWiseTaxRestrictedRoutes.includes(asPathWithoutQuery));
 
   const referralType = user?.referralType;
 
@@ -511,6 +521,12 @@ function ProtectedLayout({ children }) {
     }
   }, [isSalesPurchaseOrderRouteDisabled, router]);
 
+  useEffect(() => {
+    if (isItemWiseTaxRouteDisabled) {
+      router.replace("/");
+    }
+  }, [isItemWiseTaxRouteDisabled, router]);
+
   const isReferralTypeRestrictedRoute =
     referralType &&
     referralTypeRestrictedRoutes[referralType] &&
@@ -558,6 +574,7 @@ function ProtectedLayout({ children }) {
     (!isPartyWiseExpenseAvailable && isPartyWiseExpenseRoute) ||
     isDeliveryNoteRouteDisabled ||
     isSalesPurchaseOrderRouteDisabled ||
+    isItemWiseTaxRouteDisabled ||
     isReferralTypeRestrictedRoute ||
     isBusinessToolRestrictedRoute;
 

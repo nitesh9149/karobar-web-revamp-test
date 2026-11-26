@@ -570,6 +570,25 @@ export function InfoIcon() {
   );
 }
 
+// a small outlined info icon, drawn in the text colour at 60% opacity
+export function InfoOutlineSmIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      fill="none"
+      viewBox="0 0 16 16"
+    >
+      <path
+        fill="currentColor"
+        opacity="0.6"
+        d="M7.333 4.667h1.333V6H7.333zM8 11.333c.366 0 .666-.3.666-.666V8c0-.367-.3-.667-.666-.667s-.667.3-.667.667v2.667c0 .366.3.666.667.666m0-10A6.67 6.67 0 0 0 1.333 8 6.67 6.67 0 0 0 8 14.667 6.67 6.67 0 0 0 14.666 8 6.67 6.67 0 0 0 8 1.333m0 12A5.34 5.34 0 0 1 2.666 8 5.34 5.34 0 0 1 8 2.667 5.34 5.34 0 0 1 13.333 8 5.34 5.34 0 0 1 8 13.333"
+      ></path>
+    </svg>
+  );
+}
+
 export function CategoryIcon() {
   return (
     <svg

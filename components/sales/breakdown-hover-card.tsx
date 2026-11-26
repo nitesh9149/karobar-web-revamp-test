@@ -5,9 +5,11 @@ import { InfoIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/utils";
 
-interface BreakdownHoverCardProps {
+export interface BreakdownHoverCardProps {
   title: string;
   className?: string;
+  /** the icon the card opens from; the app's info icon by default */
+  icon?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -19,6 +21,7 @@ interface BreakdownHoverCardProps {
 export function BreakdownHoverCard({
   title,
   className,
+  icon = <InfoIcon />,
   children,
 }: BreakdownHoverCardProps) {
   return (
@@ -33,7 +36,7 @@ export function BreakdownHoverCard({
           label={title}
           className={cn("pointer-events-auto", className)}
         >
-          <InfoIcon />
+          {icon}
         </IconButton>
       </HoverCardPrimitive.Trigger>
       {/* the table cells clip their overflow, so the card renders outside */}

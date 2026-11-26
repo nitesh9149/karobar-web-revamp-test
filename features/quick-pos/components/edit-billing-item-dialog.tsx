@@ -1,4 +1,8 @@
-import { AlertCircleIcon, TrashIconRed } from "@/components/icons";
+import {
+  AlertCircleIcon,
+  InfoOutlineSmIcon,
+  TrashIconRed,
+} from "@/components/icons";
 import { InputWithCurrencyPrefix as InputWithCurrencyPrefixBase } from "@/components/input-with-currency-prefix";
 import { UnitsInputWIthSelect as UnitsInputWIthSelectBase } from "@/components/inventory/add-item/low-stock-section";
 import { Button } from "@/components/ui/button";
@@ -19,7 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input, PositiveDecimalInput } from "@/components/ui/input";
-import { BodyMd } from "@/components/ui/typography";
+import { HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useTranslation } from "@/lib/next-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -46,6 +50,11 @@ import { useState } from "react";
 import { useIsSalesPriceEditingDisabled } from "@/hooks/use-staff-permission-check";
 import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { getTaxRateName, isQuickPosItemTaxable } from "../billing-item-utils";
+import { RateBreakdownHoverCard } from "@/components/sales/rate-breakdown-hover-card";
+import {
+  PriceBreakdownHoverCard,
+  getBillingItemPriceBreakdown,
+} from "@/components/sales/price-breakdown-hover-card";
 
 const UnitsInputWIthSelect: any = UnitsInputWIthSelectBase;
 const InputWithCurrencyPrefix: any = InputWithCurrencyPrefixBase;
@@ -68,7 +77,10 @@ const EditBillingItemDialog = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title="editBillingItemDetails">
+      <DialogContentBordered
+        title="editBillingItemDetails"
+        className="max-w-[560px]"
+      >
         <div>
           <EditBillingItemForm
             item={item}
@@ -140,13 +152,42 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       ? BILLING_RATE_TYPE.with
       : BILLING_RATE_TYPE.without;
 
-  const { taxAmount, amount: subtotal } = getBillingItemTotals({
+  const billedTaxPercent = hasItemTax ? taxPercent : NO_ITEM_TAX;
+  const { taxAmount, amount } = getBillingItemTotals({
     rate,
     quantity,
     discountAmount,
-    taxPercent: hasItemTax ? taxPercent : NO_ITEM_TAX,
+    taxPercent: billedTaxPercent,
     rateType,
   });
+
+  // the amount summary's subtotal is the quantity's worth before tax: a rate
+  // that carries its tax has it taken out first, so subtotal + tax = total
+  const priceBreakdown = getBillingItemPriceBreakdown({
+    rate,
+    quantity,
+    discountAmount,
+    taxPercent: billedTaxPercent,
+    rateType,
+    taxAmount,
+    amount,
+  });
+  // a rate taken out of the tax settings since the item was billed is still
+  // offered, under the name it was saved with, like the invoice billing table
+  const savedTaxPercent = toItemTaxPercent(item?.taxPercent);
+  const isSavedTaxRateListed = taxRate?.some(
+    (entry) => Number(Object.keys(entry)[0]) === Number(savedTaxPercent),
+  );
+  const itemTaxRates =
+    savedTaxPercent !== NO_ITEM_TAX && item?.taxCode && !isSavedTaxRateListed
+      ? [...(taxRate ?? []), { [savedTaxPercent]: item.taxCode }]
+      : taxRate;
+  const taxLabel = getTaxRateName(itemTaxRates, taxPercent) || `${taxPercent}%`;
+  // like the invoice billing table: a rate that carries its tax is broken
+  // down into its base rate, a taxed item's total into its discount and tax
+  const showRateBreakdown =
+    hasItemTax && rateType === BILLING_RATE_TYPE.with && rate > 0;
+  const showPriceBreakdown = hasItemTax && amount > 0;
 
   // the total amount as typed while it is being edited; null otherwise, when
   // the total shown is the one worked out from the rate
@@ -194,12 +235,10 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       discountAmount: data.discount.discountAmount,
       isSecondaryUnit: data.quantity.type === "secondary" ? true : false,
       taxPercent: hasItemTax ? taxPercent : NO_ITEM_TAX,
-      taxCode: hasItemTax
-        ? getTaxRateName(taxRate, taxPercent) || item?.taxCode
-        : "",
+      taxCode: hasItemTax ? getTaxRateName(itemTaxRates, taxPercent) : "",
       taxAmount: Number(taxAmount.toFixed(2)),
       rateType,
-      totalAmount: Number(subtotal.toFixed(2)),
+      totalAmount: Number(amount.toFixed(2)),
     };
     update(index, billingData);
     onSuccess();
@@ -232,6 +271,54 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       taxType: withTax ? "with" : "without",
     });
   }
+
+  // switching the pricing mode keeps the item's tax and total where they
+  // are, like the invoice billing table: a rate that now carries its tax
+  // grows by it, one that no longer does sheds it (144000 with 13% VAT
+  // becomes 127433.63 without tax, and VAT is then added on top)
+  function convertRateForTaxType(price, nextTaxType) {
+    const currentRate = Number(price) || 0;
+    if (!currentRate) return price;
+    const taxFactor = 1 + (Number(taxPercent) || 0) / 100;
+    const convertedRate =
+      nextTaxType === "with"
+        ? currentRate * taxFactor
+        : currentRate / taxFactor;
+    return Number(convertedRate.toFixed(2));
+  }
+
+  // moving on or off "None" starts the rate on "without tax"; the price
+  // before tax stays put, so a rate that carries its tax is rebuilt on the new
+  // percent (both like the invoice billing table)
+  function handleTaxPercentChange(currentTaxPercent, selectedTaxPercent) {
+    const nextTaxType =
+      selectedTaxPercent === NO_ITEM_TAX || currentTaxPercent === NO_ITEM_TAX
+        ? "without"
+        : priceTaxType;
+    const currentPercent =
+      currentTaxPercent === NO_ITEM_TAX ? 0 : Number(currentTaxPercent) || 0;
+    const nextPercent =
+      selectedTaxPercent === NO_ITEM_TAX ? 0 : Number(selectedTaxPercent) || 0;
+    const baseRate =
+      rateType === BILLING_RATE_TYPE.with
+        ? rate / (1 + currentPercent / 100)
+        : rate;
+    const updatedRate = Number(
+      (nextTaxType === "with"
+        ? baseRate * (1 + nextPercent / 100)
+        : baseRate
+      ).toFixed(2),
+    );
+    const rateChanged = !!rate && updatedRate !== rate;
+    form.setValue("rate", {
+      price: rateChanged ? updatedRate : form.getValues("rate").price,
+      taxType: nextTaxType,
+    });
+    // the discount follows its percent onto the new rate
+    if (rateChanged) recalculateDiscountForRate(updatedRate);
+  }
+
+  const unitTitle = unitType === "secondary" ? secondaryUnit : primaryUnit;
 
   // Out-of-stock check
   const conversionRateNum = Number(conversionRate);
@@ -275,7 +362,9 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {/* the quantity is wide enough for 8 digits, 2 decimals and the
+                unit dropdown */}
+            <div className="grid grid-cols-1 sm:grid-cols-[224px_1fr] gap-4">
               <FormField
                 control={form.control}
                 name="quantity"
@@ -432,7 +521,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 name="rate"
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
-                    <FormLabel>{t("rate")}</FormLabel>
+                    <FormLabel>{t("ratePricePerUnit")}</FormLabel>
                     {/* a taxed item's rate gets a with / without tax dropdown */}
                     {hasItemTax ? (
                       <PricesDropdownInput
@@ -441,9 +530,17 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                         intent="transparent"
                         disabled={isRateLocked}
                         onChange={(nextValue) => {
-                          onChange(nextValue);
-                          if (nextValue.price !== value.price) {
-                            recalculateDiscountForRate(nextValue.price);
+                          const price =
+                            nextValue.taxType !== value.taxType
+                              ? convertRateForTaxType(
+                                  nextValue.price,
+                                  nextValue.taxType,
+                                )
+                              : nextValue.price;
+                          onChange({ ...nextValue, price });
+                          // the discount follows its percent onto the new rate
+                          if (price !== value.price) {
+                            recalculateDiscountForRate(price);
                           }
                         }}
                         {...rest}
@@ -467,164 +564,201 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 )}
               />
             </div>
-            <FormField
-              control={form.control}
-              name="discount"
-              render={({ field: { value, onChange } }) => (
-                <FormItem>
-                  <FormLabel className="font-normal text-16 flex-shrink-0">
-                    {t("discount")}
-                  </FormLabel>
-
-                  <div className="flex items-center gap-2">
-                    <FormControl>
-                      <PositiveDecimalInput
-                        endIcon="%"
-                        intent="transparent"
-                        containerClassName="w-[60%]"
-                        value={String(value.discountPercent)}
-                        onChange={(value) => {
-                          const discountValue =
-                            Number(value) < 100 ? value : 100;
-
-                          onChange({
-                            discountAmount:
-                              Number(
-                                (
-                                  totalAMmount *
-                                  (Number(discountValue) / 100)
-                                ).toFixed(2),
-                              ) || "",
-                            discountPercent: discountValue,
-                          });
-                        }}
-                      />
-                    </FormControl>
-
-                    <span className="material-symbols-outlined text-icon-primary !text-18">
-                      link
-                    </span>
-                    <FormControl>
-                      <InputWithCurrencyPrefix
-                        intent="transparent"
-                        value={value.discountAmount}
-                        onChange={(value) => {
-                          if (totalAMmount) {
-                            let discountPercentValue = value
-                              ? Number(
-                                  ((value / totalAMmount) * 100).toFixed(2),
-                                )
-                              : "";
-                            if (Number(discountPercentValue) >= 100) {
-                              discountPercentValue = 100;
-                              value = totalAMmount;
-                            }
-                            onChange({
-                              discountPercent: discountPercentValue,
-                              discountAmount: value,
-                            });
-                          }
-                        }}
-                      />
-                    </FormControl>
-                  </div>
-                </FormItem>
-              )}
-            />
-            {isTaxableItem && (
+            <div className="flex flex-col gap-4 p-4 rounded-4 border border-soft bg-background">
+              <HeadingSm className="pb-3 border-b border-soft">
+                {t("amountSummary")}
+              </HeadingSm>
+              {/* the quantity's worth before discount and tax */}
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-x-1.5 min-w-0">
+                  <span className="text-14 font-medium text-default">
+                    {t("subTotal")}
+                  </span>
+                  <span className="text-12 text-default-tertiary">
+                    {t(hasItemTax ? "baseRateTimesQty" : "rateTimesQty")}
+                  </span>
+                  {showRateBreakdown && (
+                    <RateBreakdownHoverCard
+                      rate={rate}
+                      quantity={quantity}
+                      taxPercent={taxPercent}
+                      taxLabel={taxLabel}
+                      unitTitle={unitTitle}
+                      icon={<InfoOutlineSmIcon />}
+                    />
+                  )}
+                </div>
+                <span className="text-14 text-default-tertiary whitespace-nowrap">
+                  {currencyFormatter(priceBreakdown.subtotal)}
+                </span>
+              </div>
               <FormField
                 control={form.control}
-                name="taxPercent"
+                name="discount"
                 render={({ field: { value, onChange } }) => (
-                  <FormItem>
-                    <FormLabel>{t("tax")}</FormLabel>
-                    <div className="flex items-center gap-4">
-                      <Select
-                        value={value}
-                        onValueChange={(selectedTaxPercent) => {
-                          onChange(selectedTaxPercent);
-                          // moving on or off "None" starts the rate on
-                          // "without tax", like the invoice billing table
-                          if (
-                            selectedTaxPercent === NO_ITEM_TAX ||
-                            value === NO_ITEM_TAX
-                          ) {
-                            form.setValue("rate", {
-                              ...form.getValues("rate"),
-                              taxType: "without",
-                            });
-                          }
-                        }}
-                      >
-                        <FormControl>
-                          <SelectTrigger
-                            className="flex-shrink-0 w-auto min-w-[140px]"
-                            size="2"
-                            intent="transparent"
-                          >
-                            <SelectValue placeholder={t("none")} />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItemWithItemText value={NO_ITEM_TAX}>
-                            {t("none")}
-                          </SelectItemWithItemText>
-                          {taxRate?.map((rateEntry) => (
-                            <SelectItemWithItemText
-                              key={Object.keys(rateEntry)[0]}
-                              value={Object.keys(rateEntry)[0]}
-                            >
-                              {rateEntry[Object.keys(rateEntry)[0]]}
-                            </SelectItemWithItemText>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                  <FormItem className="flex-row items-center justify-between gap-4">
+                    <FormLabel className="font-medium flex-shrink-0">
+                      {t("discount")}
+                    </FormLabel>
+
+                    <div className="flex items-center gap-2 w-[65%]">
                       <FormControl>
-                        <InputWithCurrencyPrefix
-                          disabled
-                          value={hasItemTax ? Number(taxAmount.toFixed(2)) : 0}
+                        <PositiveDecimalInput
+                          endIcon="%"
+                          intent="transparent"
+                          containerClassName="flex-1 min-w-0"
+                          value={String(value.discountPercent)}
+                          onChange={(value) => {
+                            const discountValue =
+                              Number(value) < 100 ? value : 100;
+
+                            onChange({
+                              discountAmount:
+                                Number(
+                                  (
+                                    totalAMmount *
+                                    (Number(discountValue) / 100)
+                                  ).toFixed(2),
+                                ) || "",
+                              discountPercent: discountValue,
+                            });
+                          }}
                         />
                       </FormControl>
+
+                      <span className="material-symbols-outlined text-icon-primary !text-18 flex-shrink-0">
+                        link
+                      </span>
+                      <div className="w-[59%] flex-shrink-0">
+                        <FormControl>
+                          <InputWithCurrencyPrefix
+                            intent="transparent"
+                            value={value.discountAmount}
+                            onChange={(value) => {
+                              if (totalAMmount) {
+                                let discountPercentValue = value
+                                  ? Number(
+                                      ((value / totalAMmount) * 100).toFixed(2),
+                                    )
+                                  : "";
+                                if (Number(discountPercentValue) >= 100) {
+                                  discountPercentValue = 100;
+                                  value = totalAMmount;
+                                }
+                                onChange({
+                                  discountPercent: discountPercentValue,
+                                  discountAmount: value,
+                                });
+                              }
+                            }}
+                          />
+                        </FormControl>
+                      </div>
                     </div>
                   </FormItem>
                 )}
               />
-            )}
-            <div className="bg-surface-disabled p-3 rounded-4 flex items-center justify-between gap-4">
-              <BodyMd>{t("totalAmount")}</BodyMd>
-              {/* the total reads as text with a dashed underline and turns
-                  into an input once clicked or tabbed into */}
-              {typedAmount !== null ? (
-                <PositiveDecimalInput
-                  autoFocus
-                  intent="transparent"
-                  value={typedAmount}
-                  onChange={handleAmountChange}
-                  onBlur={() => setTypedAmount(null)}
-                  containerClassName="w-40"
-                  className="h-7 px-0 py-0 text-right font-medium rounded-none border-0 border-b border-dashed border-hover hover:bg-transparent active:bg-transparent focus:ring-0 focus:ring-offset-0 focus:border-solid focus:border-primary-solid"
+              {isTaxableItem && (
+                <FormField
+                  control={form.control}
+                  name="taxPercent"
+                  render={({ field: { value, onChange } }) => (
+                    <FormItem className="flex-row items-center justify-between gap-4">
+                      <FormLabel className="font-medium flex-shrink-0">
+                        {t("tax")}
+                      </FormLabel>
+                      <div className="flex items-center gap-2 w-[65%]">
+                        <Select
+                          value={value}
+                          onValueChange={(selectedTaxPercent) => {
+                            onChange(selectedTaxPercent);
+                            handleTaxPercentChange(value, selectedTaxPercent);
+                          }}
+                        >
+                          <FormControl>
+                            <SelectTrigger
+                              className="flex-1 min-w-0"
+                              size="2"
+                              intent="transparent"
+                            >
+                              <SelectValue placeholder={t("none")} />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItemWithItemText value={NO_ITEM_TAX}>
+                              {t("none")}
+                            </SelectItemWithItemText>
+                            {itemTaxRates?.map((rateEntry) => (
+                              <SelectItemWithItemText
+                                key={Object.keys(rateEntry)[0]}
+                                value={Object.keys(rateEntry)[0]}
+                              >
+                                {rateEntry[Object.keys(rateEntry)[0]]}
+                              </SelectItemWithItemText>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <div className="w-[59%] flex-shrink-0">
+                          <FormControl>
+                            <InputWithCurrencyPrefix
+                              disabled
+                              value={
+                                hasItemTax ? Number(taxAmount.toFixed(2)) : 0
+                              }
+                            />
+                          </FormControl>
+                        </div>
+                      </div>
+                    </FormItem>
+                  )}
                 />
-              ) : (
-                <button
-                  type="button"
-                  disabled={!canEditAmount}
-                  onClick={() =>
-                    setTypedAmount(
-                      subtotal ? String(Number(subtotal.toFixed(2))) : "",
-                    )
-                  }
-                  onFocus={() =>
-                    setTypedAmount(
-                      subtotal ? String(Number(subtotal.toFixed(2))) : "",
-                    )
-                  }
-                  className="h-7 border-b border-dashed border-hover disabled:border-transparent disabled:cursor-not-allowed"
-                >
-                  <BodyMd className="font-medium">
-                    {currencyFormatter(subtotal)}
-                  </BodyMd>
-                </button>
               )}
+              <div className="flex items-center justify-between gap-4 pt-4 border-t border-soft">
+                <div className="flex items-center gap-1">
+                  <span className="text-16 font-medium text-default">
+                    {t("totalAmount")}
+                  </span>
+                  {showPriceBreakdown && (
+                    <PriceBreakdownHoverCard
+                      breakdown={priceBreakdown}
+                      icon={<InfoOutlineSmIcon />}
+                    />
+                  )}
+                </div>
+                {/* the total reads as text with a dashed underline and turns
+                    into an input once clicked or tabbed into */}
+                {typedAmount !== null ? (
+                  <PositiveDecimalInput
+                    autoFocus
+                    intent="transparent"
+                    value={typedAmount}
+                    onChange={handleAmountChange}
+                    onBlur={() => setTypedAmount(null)}
+                    containerClassName="w-40"
+                    className="h-7 px-0 py-0 text-right text-16 font-semibold rounded-none border-0 border-b border-dashed border-hover hover:bg-transparent active:bg-transparent focus:ring-0 focus:ring-offset-0 focus:border-solid focus:border-primary-solid"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!canEditAmount}
+                    onClick={() =>
+                      setTypedAmount(
+                        amount ? String(Number(amount.toFixed(2))) : "",
+                      )
+                    }
+                    onFocus={() =>
+                      setTypedAmount(
+                        amount ? String(Number(amount.toFixed(2))) : "",
+                      )
+                    }
+                    className="h-7 border-b border-dashed border-hover disabled:border-transparent disabled:cursor-not-allowed"
+                  >
+                    <span className="text-16 font-semibold text-default whitespace-nowrap">
+                      {currencyFormatter(amount)}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </DialogContentBorderedScrollableArea>

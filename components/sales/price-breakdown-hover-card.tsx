@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "@/lib/next-i18next";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
@@ -83,18 +84,24 @@ export function sumPriceBreakdowns(breakdowns: PriceBreakdown[]) {
 interface PriceBreakdownHoverCardProps {
   breakdown: PriceBreakdown;
   className?: string;
+  icon?: ReactNode;
 }
 
 /** Explains one billing row's amount. */
 export function PriceBreakdownHoverCard({
   breakdown,
   className,
+  icon,
 }: PriceBreakdownHoverCardProps) {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
 
   return (
-    <BreakdownHoverCard title={t("priceBreakdown")} className={className}>
+    <BreakdownHoverCard
+      title={t("priceBreakdown")}
+      className={className}
+      icon={icon}
+    >
       <BreakdownRows>
         <BreakdownRow
           label={t("subTotal")}

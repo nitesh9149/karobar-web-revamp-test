@@ -10,6 +10,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PercentIcon } from "@/components/icons";
+import { useRemoteFeatureEnabled } from "@/hooks/use-remote-feature-flag";
 
 const SIDEBAR_WIDTH = 260;
 
@@ -56,6 +57,9 @@ function Sidebar() {
     isPermissionEditPartySettings ||
     isPermissionEditTransactionSettings;
 
+  // tax rates only exist for item-wise tax, which the remote config gates
+  const isItemWiseTaxRemoteEnabled = useRemoteFeatureEnabled("item_wise_tax");
+
   return (
     <aside
       className="min-h-0 overflow-y-auto scrollbar-thin scrollbar-track-track md:block hidden flex-shrink-0 bg-background px-[18px] py-6"
@@ -74,6 +78,7 @@ function Sidebar() {
             isPermissionEditTransactionSettings,
           isShowFeatureSettings: isShowFeatureSettings,
           isAdmin: role === "admin",
+          isItemWiseTaxRemoteEnabled,
         }).map((props) =>
           props ? (
             <SettingSidebarItem
@@ -543,9 +548,12 @@ const getSettingLinks = (business, userCountry, permission) => {
                 },
           ],
         },
-    // taxes are admin only; callers that pass no permissions only collect the
-    // settings hrefs, so the link stays in their list
-    isCurrentBusinessArchived() || (permission && !permission.isAdmin)
+    // taxes are admin only and need the item_wise_tax remote flag; callers that
+    // pass no permissions only collect the settings hrefs, so the link stays in
+    // their list
+    isCurrentBusinessArchived() ||
+    (permission &&
+      (!permission.isAdmin || !permission.isItemWiseTaxRemoteEnabled))
       ? null
       : {
           Icon: PercentIcon,

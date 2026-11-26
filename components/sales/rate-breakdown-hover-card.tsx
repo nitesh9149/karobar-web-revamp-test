@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "@/lib/next-i18next";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
@@ -15,6 +16,7 @@ interface RateBreakdownHoverCardProps {
   taxLabel: string;
   unitTitle?: string;
   className?: string;
+  icon?: ReactNode;
 }
 
 /**
@@ -29,6 +31,7 @@ export function RateBreakdownHoverCard({
   taxLabel,
   unitTitle,
   className,
+  icon,
 }: RateBreakdownHoverCardProps) {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -40,7 +43,11 @@ export function RateBreakdownHoverCard({
   const subtotal = baseRate * itemQuantity;
 
   return (
-    <BreakdownHoverCard title={t("subtotalBreakdown")} className={className}>
+    <BreakdownHoverCard
+      title={t("subtotalBreakdown")}
+      className={className}
+      icon={icon}
+    >
       <BreakdownRows>
         <BreakdownRow
           label={t("rateIncTaxFill", { tax: taxLabel })}
