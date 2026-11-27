@@ -9,7 +9,7 @@
 /**
  * Value the tax select carries when a billing item is not taxed. It is a
  * sentinel because a radix select item cannot hold an empty string; it is
- * mapped back to an empty `tax_percent` before the invoice is submitted.
+ * sent without `meta.taxation` when the invoice is submitted.
  */
 export const NO_ITEM_TAX = "None";
 
@@ -60,6 +60,89 @@ export function toItemTaxPercent(taxPercent) {
 }
 
 /**
+ * The tax a saved billing item (from the transaction detail api) carries. The
+ * api sends it as `meta.taxation` ({ name, rate, rate_with_tax, amount }) next
+ * to the `tax_percent` column; the flat `tax_code` / `rate_type` / `tax_amount`
+ * fields older responses carried are read only when `meta.taxation` is absent.
+ * `taxAmount` stays `undefined` / `null` when the api has none, so callers can
+ * work it out from the rate instead.
+ */
+export function readItemTaxation(item) {
+  const taxation = item?.meta?.taxation;
+
+  if (taxation) {
+    return {
+      taxPercent: toItemTaxPercent(item?.tax_percent ?? taxation.rate),
+      taxName: taxation.name ?? "",
+      taxAmount: taxation.amount,
+      // a missing or null rate_with_tax means the rate is without tax
+      rateType:
+        taxation.rate_with_tax === true
+          ? BILLING_RATE_TYPE.with
+          : BILLING_RATE_TYPE.without,
+    };
+  }
+
+  return {
+    taxPercent: toItemTaxPercent(item?.tax_percent),
+    taxName: item?.tax_code ?? "",
+    taxAmount: item?.tax_amount,
+    rateType:
+      item?.rate_type === BILLING_RATE_TYPE.with
+        ? BILLING_RATE_TYPE.with
+        : BILLING_RATE_TYPE.without,
+  };
+}
+
+/**
+ * The `meta` a taxed billing item is sent with. Item tax travels only inside
+ * `meta.taxation`; the api rejects a `tax_percent` sent without it, and an item
+ * sent without `meta.taxation` has its stored tax cleared.
+ * `taxName` + `taxPercent` must be a pair from the business's tax rates.
+ */
+export function toItemTaxationMeta({
+  taxName,
+  taxPercent,
+  taxAmount,
+  rateType,
+}) {
+  return {
+    taxation: {
+      name: taxName,
+      rate: taxPercent,
+      // whether the rate already carries its tax, so an edit reopens the row
+      // the way it was billed
+      rate_with_tax: rateType === BILLING_RATE_TYPE.with,
+      // the server stores the amount as sent, it does not work it out again
+      amount: (Number(taxAmount) || 0).toFixed(2),
+    },
+  };
+}
+
+/**
+ * The first error message found anywhere in an api validation error (a
+ * string, a list of them, or an object / list nesting them), e.g. the
+ * transaction's `meta` error, where each billing item's errors sit at its
+ * index and item tax errors sit inside its `meta.taxation`.
+ */
+export function getFirstErrorMessage(error) {
+  if (typeof error === "string") return error;
+
+  const values = Array.isArray(error)
+    ? error
+    : error && typeof error === "object"
+      ? Object.values(error)
+      : [];
+
+  for (const value of values) {
+    const message = getFirstErrorMessage(value);
+    if (message) return message;
+  }
+
+  return "";
+}
+
+/**
  * The saved idx of every item a transaction was saved with item tax on. While
  * that transaction is edited those rows keep their tax flow even with
  * item-wise tax off (see `canBillingRowCarryItemTax`).
@@ -67,8 +150,7 @@ export function toItemTaxPercent(taxPercent) {
 export function getSavedTaxedItemIdxs(transactionDetail) {
   return (transactionDetail?.items ?? [])
     .filter(
-      (item) =>
-        item?.idx && toItemTaxPercent(item?.tax_percent) !== NO_ITEM_TAX,
+      (item) => item?.idx && readItemTaxation(item).taxPercent !== NO_ITEM_TAX,
     )
     .map((item) => item.idx);
 }
@@ -149,18 +231,20 @@ export function getSavedBillingItemTotals(item) {
   const discountPercent =
     discountAmount && normalAmount ? (discountAmount / normalAmount) * 100 : 0;
   const discountedAmount = normalAmount - discountAmount;
-  const taxPercent = toItemTaxPercent(item?.tax_percent);
-  const rateType =
-    item?.rate_type === BILLING_RATE_TYPE.with
-      ? BILLING_RATE_TYPE.with
-      : BILLING_RATE_TYPE.without;
+  const {
+    taxPercent,
+    taxName,
+    taxAmount: savedTaxAmount,
+    rateType,
+  } = readItemTaxation(item);
 
+  // items saved on dev builds can carry a null amount until they are re-saved
   const hasSavedTaxAmount =
-    item?.tax_amount !== undefined &&
-    item?.tax_amount !== null &&
-    item?.tax_amount !== "";
+    savedTaxAmount !== undefined &&
+    savedTaxAmount !== null &&
+    savedTaxAmount !== "";
   const taxAmount = hasSavedTaxAmount
-    ? Number(item.tax_amount) || 0
+    ? Number(savedTaxAmount) || 0
     : getBillingItemTotals({
         rate: item?.rate,
         quantity: item?.quantity,
@@ -173,7 +257,8 @@ export function getSavedBillingItemTotals(item) {
     discountAmount,
     discountPercent,
     taxAmount,
-    taxLabel: item?.tax_code || `${Number(item?.tax_percent) || 0}%`,
+    taxLabel:
+      taxName || `${taxPercent === NO_ITEM_TAX ? 0 : Number(taxPercent) || 0}%`,
     amount:
       rateType === BILLING_RATE_TYPE.with
         ? discountedAmount

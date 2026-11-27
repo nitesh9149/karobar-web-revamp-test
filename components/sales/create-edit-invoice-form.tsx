@@ -96,13 +96,14 @@ import { InputWithCurrencyPrefix as InputWithCurrencyPrefixBase } from "@/compon
 import { useBusinessStore } from "@/stores/business";
 import { InvoiceTable } from "./invoice-table";
 import {
-  BILLING_RATE_TYPE,
   createEmptyBillingItem,
   getSavedBillingItemTotals,
   NO_ITEM_TAX,
   canBillingRowCarryItemTax,
+  getFirstErrorMessage,
   getSavedTaxedItemIdxs,
-  toItemTaxPercent,
+  readItemTaxation,
+  toItemTaxationMeta,
 } from "./invoice-form-utils";
 import {
   AlertDialog,
@@ -311,6 +312,7 @@ function CreateEditInvoiceForm({
   const invoiceItemsDetail = transactionDetail?.items?.map((item) => {
     // the row opens with the discount, tax and amount it was billed at
     const savedTotals = getSavedBillingItemTotals(item);
+    const savedTaxation = readItemTaxation(item);
     const obj = {
       idx: item.idx,
       name: {
@@ -327,16 +329,15 @@ function CreateEditInvoiceForm({
       secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),
       rate: Number(item.rate),
-      rateType:
-        item.rate_type === BILLING_RATE_TYPE.with
-          ? BILLING_RATE_TYPE.with
-          : BILLING_RATE_TYPE.without,
+      rateType: savedTaxation.rateType,
       discountPercent: savedTotals.discountAmount
         ? Number(savedTotals.discountPercent.toFixed(2))
         : "",
       discountAmount: savedTotals.discountAmount || "",
-      taxPercent: toItemTaxPercent(item.tax_percent),
-      taxCode: item.tax_code ?? "",
+      taxPercent: savedTaxation.taxPercent,
+      // the saved tax name, sent again when the business's tax rates no
+      // longer list the row's percent
+      taxCode: savedTaxation.taxName,
       taxAmount: Number(savedTotals.taxAmount.toFixed(2)) || "",
       amount: Number(savedTotals.amount.toFixed(2)),
     };
@@ -731,10 +732,8 @@ function CreateEditInvoiceForm({
     onError: ({ response }) => {
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
-        errorMessage =
-          response?.data?.detail?.meta?.discount_amount?.[0] ??
-          response?.data?.detail?.meta?.[0].rate?.[0] ??
-          response?.data?.detail?.meta?.[0].discount_amount?.[0];
+        // billing item errors, item tax ones included, nest inside meta
+        errorMessage = getFirstErrorMessage(response?.data?.detail?.meta);
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? t("invoiceWithNumberAlreadyExist")
@@ -819,10 +818,8 @@ function CreateEditInvoiceForm({
     onError: ({ response }) => {
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
-        errorMessage =
-          response?.data?.detail?.meta?.discount_amount?.[0] ??
-          response?.data?.detail?.meta?.[0].rate?.[0] ??
-          response?.data?.detail?.meta?.[0].discount_amount?.[0];
+        // billing item errors, item tax ones included, nest inside meta
+        errorMessage = getFirstErrorMessage(response?.data?.detail?.meta);
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? t("invoiceWithNumberAlreadyExist")
@@ -907,10 +904,8 @@ function CreateEditInvoiceForm({
     onError: ({ response }) => {
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
-        errorMessage =
-          response?.data?.detail?.meta?.discount_amount?.[0] ??
-          response?.data?.detail?.meta?.[0].rate?.[0] ??
-          response?.data?.detail?.meta?.[0].discount_amount?.[0];
+        // billing item errors, item tax ones included, nest inside meta
+        errorMessage = getFirstErrorMessage(response?.data?.detail?.meta);
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? t("invoiceWithNumberAlreadyExist")
@@ -1080,10 +1075,8 @@ function CreateEditInvoiceForm({
   const onOrderMutationError = ({ response }) => {
     let errorMessage = "";
     if (response?.data?.detail?.meta) {
-      errorMessage =
-        response?.data?.detail?.meta?.discount_amount?.[0] ??
-        response?.data?.detail?.meta?.[0]?.rate?.[0] ??
-        response?.data?.detail?.meta?.[0]?.discount_amount?.[0];
+      // billing item errors, item tax ones included, nest inside meta
+      errorMessage = getFirstErrorMessage(response?.data?.detail?.meta);
     } else {
       errorMessage = response?.data?.detail?.number?.[0]
         ? t("invoiceWithNumberAlreadyExist")
@@ -1255,17 +1248,18 @@ function CreateEditInvoiceForm({
           }),
         rate: rate,
         quantity: quantity,
-        // an untaxed row leaves the item tax fields out of the payload
+        // an untaxed row is sent without meta.taxation, which also clears the
+        // tax an edited row was saved with
         ...(hasItemTax && {
-          tax_percent: taxPercent,
-          // the name of the tax rate picked on the row
-          tax_code: taxName,
-          // the tax the row carries, as the table worked it out from the
-          // rate, its pricing mode and its discount
-          tax_amount: (Number(taxAmount) || 0).toFixed(2),
-          // whether the rate carries its tax, so an edit reopens the row the
-          // way it was billed
-          rate_type: rateType ?? BILLING_RATE_TYPE.without,
+          meta: toItemTaxationMeta({
+            // the name of the tax rate picked on the row
+            taxName,
+            taxPercent,
+            // the tax the row carries, as the table worked it out from the
+            // rate, its pricing mode and its discount
+            taxAmount,
+            rateType,
+          }),
         }),
         discount_amount: Number(discountAmount).toFixed(2) || 0,
         secondary_unit: secondaryUnit,

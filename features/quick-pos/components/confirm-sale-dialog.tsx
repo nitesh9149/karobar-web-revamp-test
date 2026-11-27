@@ -56,7 +56,10 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useShallow } from "zustand/react/shallow";
-import { BILLING_RATE_TYPE } from "@/components/sales/invoice-form-utils";
+import {
+  getFirstErrorMessage,
+  toItemTaxationMeta,
+} from "@/components/sales/invoice-form-utils";
 import { getTaxRateName, hasQuickPosItemTax } from "../billing-item-utils";
 
 // Lazily loaded: ReceiptPrinter pulls in jsprintmanager (~280 KB), only needed on print.
@@ -254,10 +257,8 @@ const ConfirmSaleForm = ({
       setIsSaveAndPrint(false);
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
-        errorMessage =
-          response?.data?.detail?.meta?.discount_amount?.[0] ??
-          response?.data?.detail?.meta?.[0].rate?.[0] ??
-          response?.data?.detail?.meta?.[0].discount_amount?.[0];
+        // billing item errors, item tax ones included, nest inside meta
+        errorMessage = getFirstErrorMessage(response?.data?.detail?.meta);
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? t("invoiceWithThisNumberAlreadyExist")
@@ -303,12 +304,14 @@ const ConfirmSaleForm = ({
         item: idx,
         rate: rate,
         quantity: quantity,
-        // an untaxed item leaves the item tax fields out of the payload
+        // an untaxed item is sent without meta.taxation
         ...(hasItemTax && {
-          tax_percent: taxPercent,
-          tax_code: getTaxRateName(taxRate, taxPercent) || taxCode,
-          tax_amount: (Number(taxAmount) || 0).toFixed(2),
-          rate_type: rateType ?? BILLING_RATE_TYPE.without,
+          meta: toItemTaxationMeta({
+            taxName: getTaxRateName(taxRate, taxPercent) || taxCode,
+            taxPercent,
+            taxAmount,
+            rateType,
+          }),
         }),
         discount_amount: discountAmount
           ? Number(Number(discountAmount).toFixed(2))
