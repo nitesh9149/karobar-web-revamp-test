@@ -133,7 +133,12 @@ const InvoiceTableRow = ({
   const programmaticUnitChangeRef = useRef(false);
   const userOverriddenUnitRef = useRef(false);
 
-  const isPurchase = type === "purchase" || type === "purchase-return";
+  // purchase-side documents bill at the item's purchase price, with no
+  // wholesale pricing
+  const isPurchase =
+    type === "purchase" ||
+    type === "purchase-return" ||
+    type === "purchase-order";
 
   // a sales invoice bills at the item's price for staff barred from editing
   // it; the amount cell is locked too, since a typed amount rewrites the rate
