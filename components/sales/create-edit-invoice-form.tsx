@@ -325,6 +325,17 @@ function CreateEditInvoiceForm({
         conversion_rate: item.conversion_rate,
         net_quantity: item.net_quantity,
         item_type: item.item_type,
+        // how the item saved its prices, so switching the unit (or into
+        // wholesale) while editing bills the new price in the mode the item
+        // saved it with, like a new row does; the api sends no tax rate for
+        // the item, the rate the row is billed at stands in for it
+        ...(item.sales_price_with_tax !== undefined && {
+          tax_rate: savedTaxation.taxPercent,
+          sales_price_with_tax: item.sales_price_with_tax,
+          purchase_price_with_tax: item.purchase_price_with_tax,
+          wholesale_price_with_tax: item.wholesale_price_with_tax,
+          secondary_sales_price_with_tax: item.secondary_sales_price_with_tax,
+        }),
       },
       secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),

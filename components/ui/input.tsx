@@ -28,7 +28,10 @@ const inputVariants = cva(
         true: "!bg-surface-error !border-error",
       },
       disabled: {
-        true: "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none",
+        // a click passes through to the box behind and the browser can still
+        // draw a text caret in the value; it is hidden so the field never
+        // looks editable
+        true: "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none select-none caret-transparent",
       },
       intent: {
         default: "bg-background",
