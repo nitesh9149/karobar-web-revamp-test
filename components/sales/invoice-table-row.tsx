@@ -49,6 +49,7 @@ import {
   getItemPriceRateType,
   getRateFromBillingItemAmount,
   NO_ITEM_TAX,
+  readItemTaxation,
   toItemTaxPercent,
 } from "./invoice-form-utils";
 
@@ -209,6 +210,14 @@ const InvoiceTableRow = ({
   const rateType = hasItemTax
     ? (invoiceItems[index]?.rateType ?? BILLING_RATE_TYPE.without)
     : BILLING_RATE_TYPE.without;
+  // the pricing mode a price taken from the item bills in; a row opened from
+  // a saved transaction whose item came without its price tax flags cannot
+  // tell, so it keeps the mode it is billed in rather than dropping to
+  // without tax
+  const getRowItemPriceRateType = (withTaxFlag: string) =>
+    selectedItem?.tax_rate === undefined
+      ? (invoiceItems[index]?.rateType ?? BILLING_RATE_TYPE.without)
+      : getItemPriceRateType(selectedItem, withTaxFlag);
   // a rate taken out of the tax settings since the row was billed is still
   // offered, under the name it was saved with, so the row keeps showing it
   const savedTaxCode = invoiceItems[index]?.taxCode;
@@ -607,24 +616,23 @@ const InvoiceTableRow = ({
 
                   form.setValue(`invoiceItems.${index}.rate`, salesPrice);
 
-                  // the price saved on the transaction keeps the mode it was
-                  // billed in, a price taken from the item bills the way the
-                  // item saved it
-                  if (!isTransactionPrice) {
-                    form.setValue(
-                      `invoiceItems.${index}.rateType`,
-                      getItemPriceRateType(
-                        invoiceItems[index]?.name,
-                        isSecondaryUnitSalesPrice
-                          ? "secondary_sales_price_with_tax"
-                          : !conversionRate && isWholesaleQuantity
-                            ? "wholesale_price_with_tax"
-                            : isPurchase
-                              ? "purchase_price_with_tax"
-                              : "sales_price_with_tax",
-                      ),
-                    );
-                  }
+                  // the price saved on the transaction goes back to the mode
+                  // it was billed in, a price taken from the item bills the
+                  // way the item saved it
+                  form.setValue(
+                    `invoiceItems.${index}.rateType`,
+                    isTransactionPrice
+                      ? readItemTaxation(transactionItem).rateType
+                      : getRowItemPriceRateType(
+                          isSecondaryUnitSalesPrice
+                            ? "secondary_sales_price_with_tax"
+                            : !conversionRate && isWholesaleQuantity
+                              ? "wholesale_price_with_tax"
+                              : isPurchase
+                                ? "purchase_price_with_tax"
+                                : "sales_price_with_tax",
+                        ),
+                  );
 
                   form.setValue(
                     `invoiceItems.${index}.secondaryUnit`,
@@ -654,10 +662,7 @@ const InvoiceTableRow = ({
                     );
                     form.setValue(
                       `invoiceItems.${index}.rateType`,
-                      getItemPriceRateType(
-                        selectedItem,
-                        "wholesale_price_with_tax",
-                      ),
+                      getRowItemPriceRateType("wholesale_price_with_tax"),
                     );
                   } else if (
                     wholeSale.wholesaleQuantity &&
@@ -669,8 +674,7 @@ const InvoiceTableRow = ({
                     );
                     form.setValue(
                       `invoiceItems.${index}.rateType`,
-                      getItemPriceRateType(
-                        selectedItem,
+                      getRowItemPriceRateType(
                         isPurchase
                           ? "purchase_price_with_tax"
                           : "sales_price_with_tax",
