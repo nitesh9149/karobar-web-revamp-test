@@ -29,8 +29,9 @@ export const EMPTY_PRICE_BREAKDOWN: PriceBreakdown = {
  * What a billing row's amount is made up of: the quantity's worth before
  * tax, the discount taken off it, the taxable amount left, the tax added on
  * top, and the total. Every figure is before tax so the breakdown adds up line
- * by line; a rate (and its discount) that includes its tax has that tax taken
- * out first, the same base the rate's subtotal breakdown shows. The tax and
+ * by line; a rate that includes its tax has that tax taken out first, the same
+ * base the rate's subtotal breakdown shows, and the discount is already before
+ * tax (see `getBillingItemDiscountBase`). The tax and
  * total are the row's own tax and amount, so a breakdown never disagrees with
  * the table.
  */
@@ -60,7 +61,7 @@ export function getBillingItemPriceBreakdown({
 
   return {
     subtotal: ((Number(rate) || 0) * (Number(quantity) || 0)) / taxFactor,
-    discount: (Number(discountAmount) || 0) / taxFactor,
+    discount: Number(discountAmount) || 0,
     taxableAmount: total - tax,
     tax,
     total,

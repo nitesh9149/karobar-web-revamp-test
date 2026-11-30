@@ -1,6 +1,7 @@
 import {
   BILLING_RATE_TYPE,
   NO_ITEM_TAX,
+  getBillingItemDiscountBase,
   getBillingItemTotals,
   getItemPriceRateType,
   toItemTaxPercent,
@@ -34,25 +35,27 @@ export function getTaxRateName(
 
 /**
  * The discount, tax and total of a billing item at a quantity. The discount
- * follows the discount percent, the tax follows the item's tax rate and the
+ * follows the discount percent, taken before tax (see
+ * `getBillingItemDiscountBase`); the tax follows the item's tax rate and the
  * pricing mode of its rate.
  */
 export function withQuickPosItemTotals(item, quantity, itemWiseTax: boolean) {
   const rate = Number(item?.rate) || 0;
+  const hasItemTax = hasQuickPosItemTax(item, itemWiseTax);
+  const taxPercent = hasItemTax ? item?.taxPercent : NO_ITEM_TAX;
+  const rateType = hasItemTax ? item?.rateType : BILLING_RATE_TYPE.without;
   const discountAmount = Number(
     (
-      (Number(quantity) || 0) *
-      rate *
+      getBillingItemDiscountBase({ rate, quantity, taxPercent, rateType }) *
       ((Number(item?.discountPercent) || 0) / 100)
     ).toFixed(2),
   );
-  const hasItemTax = hasQuickPosItemTax(item, itemWiseTax);
   const { taxAmount, amount } = getBillingItemTotals({
     rate,
     quantity,
     discountAmount,
-    taxPercent: hasItemTax ? item?.taxPercent : NO_ITEM_TAX,
-    rateType: hasItemTax ? item?.rateType : BILLING_RATE_TYPE.without,
+    taxPercent,
+    rateType,
   });
 
   return {

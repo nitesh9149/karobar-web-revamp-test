@@ -42,6 +42,7 @@ import {
 import {
   BILLING_RATE_TYPE,
   NO_ITEM_TAX,
+  getBillingItemDiscountBase,
   getBillingItemTotals,
   getRateFromBillingItemAmount,
   toItemTaxPercent,
@@ -137,8 +138,6 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   const rate = Number(form.watch("rate").price);
   const priceTaxType = form.watch("rate").taxType;
 
-  const totalAMmount = quantity * rate;
-
   const discountPercent = form.watch("discount").discountPercent;
 
   const discountAmount = form.watch("discount").discountAmount;
@@ -153,6 +152,14 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       : BILLING_RATE_TYPE.without;
 
   const billedTaxPercent = hasItemTax ? taxPercent : NO_ITEM_TAX;
+  // what the discount percent is taken of: rate × quantity, before tax when
+  // the rate carries it, like the mobile app
+  const discountBase = getBillingItemDiscountBase({
+    rate,
+    quantity,
+    taxPercent: billedTaxPercent,
+    rateType,
+  });
   const { taxAmount, amount } = getBillingItemTotals({
     rate,
     quantity,
@@ -215,14 +222,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       }).toFixed(2),
     );
     form.setValue("rate", { ...form.getValues("rate"), price: updatedRate });
-    if (itemDiscountPercent) {
-      form.setValue("discount", {
-        discountPercent,
-        discountAmount: Number(
-          (quantity * updatedRate * (itemDiscountPercent / 100)).toFixed(2),
-        ),
-      });
-    }
+    syncDiscountToPercent();
   }
 
   function onSubmit(data) {
@@ -253,14 +253,28 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
 
   const unitType = form.watch("quantity").type;
 
-  // Recalculate discount amount based on new rate
-  function recalculateDiscountForRate(price) {
+  // the discount follows its percent onto the item's rate, pricing mode, tax
+  // and quantity as they now stand in the form, taken before tax like the
+  // mobile app; call it after setting whichever of them changed
+  function syncDiscountToPercent() {
     if (!discountPercent) return;
-    const newDiscountAmount =
-      quantity * Number(price) * (Number(discountPercent) / 100);
+    const { price, taxType } = form.getValues("rate");
+    const currentTaxPercent = form.getValues("taxPercent");
+    const isTaxed = isTaxableItem && currentTaxPercent !== NO_ITEM_TAX;
+    const base = getBillingItemDiscountBase({
+      rate: price,
+      quantity: form.getValues("quantity").stock,
+      taxPercent: isTaxed ? currentTaxPercent : NO_ITEM_TAX,
+      rateType:
+        isTaxed && taxType === "with"
+          ? BILLING_RATE_TYPE.with
+          : BILLING_RATE_TYPE.without,
+    });
     form.setValue("discount", {
-      discountPercent: discountPercent,
-      discountAmount: Number(newDiscountAmount.toFixed(2)),
+      discountPercent,
+      discountAmount: Number(
+        (base * (Number(discountPercent) / 100)).toFixed(2),
+      ),
     });
   }
 
@@ -315,7 +329,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       taxType: nextTaxType,
     });
     // the discount follows its percent onto the new rate
-    if (rateChanged) recalculateDiscountForRate(updatedRate);
+    if (rateChanged) syncDiscountToPercent();
   }
 
   const unitTitle = unitType === "secondary" ? secondaryUnit : primaryUnit;
@@ -394,18 +408,9 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                             currentRate = Number(salesPrice ?? 0);
                             setRate(currentRate, item?.salesPriceWithTax);
                           }
-                          // Recalculate discount amount based on new quantity
-                          if (discountPercent) {
-                            const newTotalAmount = Number(val) * currentRate;
-                            const newDiscountAmount =
-                              newTotalAmount * (Number(discountPercent) / 100);
-                            form.setValue("discount", {
-                              discountPercent: discountPercent,
-                              discountAmount: Number(
-                                newDiscountAmount.toFixed(2),
-                              ),
-                            });
-                          }
+                          // the discount follows its percent onto the new
+                          // quantity
+                          syncDiscountToPercent();
                         }}
                         onSelectChange={(val) => {
                           onChange({ ...value, type: val });
@@ -436,18 +441,8 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                             newRate = parseFloat(salesPrice ?? 0);
                             setRate(newRate, item?.salesPriceWithTax);
                           }
-                          // Recalculate discount amount based on new rate
-                          if (discountPercent) {
-                            const newTotalAmount = quantity * newRate;
-                            const newDiscountAmount =
-                              newTotalAmount * (Number(discountPercent) / 100);
-                            form.setValue("discount", {
-                              discountPercent: discountPercent,
-                              discountAmount: Number(
-                                newDiscountAmount.toFixed(2),
-                              ),
-                            });
-                          }
+                          // the discount follows its percent onto the new rate
+                          syncDiscountToPercent();
                         }}
                         conversionRate={conversionRate || 1}
                         options={[
@@ -481,19 +476,9 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                               currentRate = parseFloat(salesPrice ?? 0);
                               setRate(currentRate, item?.salesPriceWithTax);
                             }
-                            // Recalculate discount amount based on new quantity
-                            if (discountPercent) {
-                              const newTotalAmount = Number(val) * currentRate;
-                              const newDiscountAmount =
-                                newTotalAmount *
-                                (Number(discountPercent) / 100);
-                              form.setValue("discount", {
-                                discountPercent: discountPercent,
-                                discountAmount: Number(
-                                  newDiscountAmount.toFixed(2),
-                                ),
-                              });
-                            }
+                            // the discount follows its percent onto the new
+                            // quantity
+                            syncDiscountToPercent();
                           }}
                           className={primaryUnit && "pr-16"}
                           endIcon={primaryUnit}
@@ -539,9 +524,8 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                               : nextValue.price;
                           onChange({ ...nextValue, price });
                           // the discount follows its percent onto the new rate
-                          if (price !== value.price) {
-                            recalculateDiscountForRate(price);
-                          }
+                          // or pricing mode
+                          syncDiscountToPercent();
                         }}
                         {...rest}
                       />
@@ -553,7 +537,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                           disabled={isRateLocked}
                           onChange={(val) => {
                             onChange({ ...value, price: val });
-                            recalculateDiscountForRate(val);
+                            syncDiscountToPercent();
                           }}
                           {...rest}
                         />
@@ -616,7 +600,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                               discountAmount:
                                 Number(
                                   (
-                                    totalAMmount *
+                                    discountBase *
                                     (Number(discountValue) / 100)
                                   ).toFixed(2),
                                 ) || "",
@@ -635,15 +619,15 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                             intent="transparent"
                             value={value.discountAmount}
                             onChange={(value) => {
-                              if (totalAMmount) {
+                              if (discountBase) {
                                 let discountPercentValue = value
                                   ? Number(
-                                      ((value / totalAMmount) * 100).toFixed(2),
+                                      ((value / discountBase) * 100).toFixed(2),
                                     )
                                   : "";
                                 if (Number(discountPercentValue) >= 100) {
                                   discountPercentValue = 100;
-                                  value = totalAMmount;
+                                  value = Number(discountBase.toFixed(2));
                                 }
                                 onChange({
                                   discountPercent: discountPercentValue,

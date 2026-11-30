@@ -43,6 +43,7 @@ import {
   BILLING_RATE_TYPE_OPTIONS,
   buildUnits,
   createEmptyBillingItem,
+  getBillingItemDiscountBase,
   getBillingItemTotals,
   getDeletedTransactionItems,
   getItemPriceRateType,
@@ -233,6 +234,18 @@ const InvoiceTableRow = ({
   // a taxed row's amount is broken down into its discount and tax
   const showPriceBreakdown =
     hasItemTax && Number(invoiceItems[index]?.amount) > 0;
+  // what the row's discount percent is taken of: rate × quantity, before tax
+  // when the rate carries it, like the mobile app
+  const getDiscountBase = (
+    rowRate = invoiceItems[index]?.rate,
+    rowQuantity = invoiceItems[index]?.quantity,
+  ) =>
+    getBillingItemDiscountBase({
+      rate: rowRate,
+      quantity: rowQuantity,
+      taxPercent: billedTaxPercent,
+      rateType,
+    });
 
   const { setValue } = form;
 
@@ -249,15 +262,20 @@ const InvoiceTableRow = ({
 
   useEffect(() => {
     if (!isAmountFocused && quantity) {
-      const normalAmount = quantity * rate;
+      const discountBase = getBillingItemDiscountBase({
+        rate,
+        quantity,
+        taxPercent: billedTaxPercent,
+        rateType,
+      });
 
       const discountAmount = isDiscountAmountFocused
         ? getDiscountAmount
-        : (normalAmount * Number(discountPercent)) / 100;
+        : (discountBase * Number(discountPercent)) / 100;
 
       if (!isDiscountAmountFocused) {
         const calculatedDiscountAmount =
-          (Number(discountPercent) / 100) * normalAmount;
+          (Number(discountPercent) / 100) * discountBase;
         setValue(
           `invoiceItems.${index}.discountAmount`,
           Number(calculatedDiscountAmount.toFixed(2)) || "",
@@ -745,11 +763,8 @@ const InvoiceTableRow = ({
                     setIsTotalDiscountFocused(false);
                     const discountValue = Number(value) < 100 ? value : 100;
                     field.onChange(discountValue);
-                    const totalAmount =
-                      Number(invoiceItems[index]?.quantity) *
-                      Number(invoiceItems[index]?.rate);
                     const calculatedDiscountAmount =
-                      (Number(discountValue) / 100) * totalAmount;
+                      (Number(discountValue) / 100) * getDiscountBase();
                     setValue(
                       `invoiceItems.${index}.discountAmount`,
                       Number(calculatedDiscountAmount.toFixed(2)) || "",
@@ -771,19 +786,17 @@ const InvoiceTableRow = ({
                   onChange={(value) => {
                     setIsDiscountAmountFocused(true);
                     setIsTotalDiscountFocused(false);
-                    const totalAmount =
-                      Number(invoiceItems[index]?.quantity) *
-                      Number(invoiceItems[index]?.rate);
-                    if (totalAmount) {
+                    const discountBase = getDiscountBase();
+                    if (discountBase) {
                       const discountPercent = Number(
-                        ((Number(value) * 100) / totalAmount).toFixed(2),
+                        ((Number(value) * 100) / discountBase).toFixed(2),
                       );
                       if (discountPercent >= 100) {
                         form.setValue(
                           `invoiceItems.${index}.discountPercent`,
                           100,
                         );
-                        field.onChange(Number(totalAmount.toFixed(2)));
+                        field.onChange(Number(discountBase.toFixed(2)));
                         form.setValue("totalAmount", "");
                       } else {
                         form.setValue(
@@ -905,8 +918,7 @@ const InvoiceTableRow = ({
                 if (itemDiscountPercent) {
                   updatedDiscountAmount = Number(
                     (
-                      itemQuantity *
-                      updatedRate *
+                      getDiscountBase(updatedRate, itemQuantity) *
                       (itemDiscountPercent / 100)
                     ).toFixed(2),
                   );
