@@ -101,7 +101,11 @@ function ScanBarcodeDialog({
 
   const directBarcodeScan = inventorySettings?.directBarcodeScan;
 
-  const isPurchase = type === "purchase" || type === "purchase-return";
+  // purchase-side documents bill at the item's purchase price
+  const isPurchase =
+    type === "purchase" ||
+    type === "purchase-return" ||
+    type === "purchase-order";
 
   useEffect(() => {
     if (enableBarcodeScan && directBarcodeScan && !editMode) {
