@@ -7,7 +7,8 @@ import {
   toItemTaxPercent,
 } from "@/components/sales/invoice-form-utils";
 
-type TaxRateEntry = Record<string, string>;
+// the name the tax settings give a rate, e.g. "VAT 13%"
+export { getTaxRateName } from "@/utils";
 
 // products and services are both taxed item-wise, like the invoice billing
 // table
@@ -20,17 +21,6 @@ export function hasQuickPosItemTax(item, itemWiseTax: boolean) {
     isQuickPosItemTaxable(item, itemWiseTax) &&
     toItemTaxPercent(item?.taxPercent) !== NO_ITEM_TAX
   );
-}
-
-// the name the tax settings give a rate, e.g. "VAT 13%"
-export function getTaxRateName(
-  taxRate: TaxRateEntry[] | undefined,
-  taxPercent,
-) {
-  const entry = taxRate?.find(
-    (rate) => Number(Object.keys(rate)[0]) === Number(taxPercent),
-  );
-  return entry ? entry[Object.keys(entry)[0]] : "";
 }
 
 /**

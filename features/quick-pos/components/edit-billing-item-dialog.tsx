@@ -36,6 +36,7 @@ import {
   Select,
   SelectContent as SelectContentBase,
   SelectItemWithItemText,
+  SelectItemWithTruncatedText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -51,6 +52,12 @@ import { useState } from "react";
 import { useIsSalesPriceEditingDisabled } from "@/hooks/use-staff-permission-check";
 import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { getTaxRateName, isQuickPosItemTaxable } from "../billing-item-utils";
+import {
+  findTaxRate,
+  findTaxRateOptionValue,
+  parseTaxRateOptionValue,
+  transformTaxOptions,
+} from "@/utils";
 import { RateBreakdownHoverCard } from "@/components/sales/rate-breakdown-hover-card";
 import {
   PriceBreakdownHoverCard,
@@ -119,6 +126,9 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
         discountAmount: Number(item?.discountAmount) || "",
       },
       taxPercent: toItemTaxPercent(item?.taxPercent),
+      // the name of the tax rate the item is billed with, as rates can
+      // repeat ("VAT 100%" and "GST 100%") while names are unique
+      taxCode: item?.taxCode ?? "",
     },
   });
 
@@ -182,14 +192,20 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   // a rate taken out of the tax settings since the item was billed is still
   // offered, under the name it was saved with, like the invoice billing table
   const savedTaxPercent = toItemTaxPercent(item?.taxPercent);
-  const isSavedTaxRateListed = taxRate?.some(
-    (entry) => Number(Object.keys(entry)[0]) === Number(savedTaxPercent),
+  const isSavedTaxRateListed = !!findTaxRate(
+    taxRate,
+    savedTaxPercent,
+    item?.taxCode,
   );
   const itemTaxRates =
     savedTaxPercent !== NO_ITEM_TAX && item?.taxCode && !isSavedTaxRateListed
       ? [...(taxRate ?? []), { [savedTaxPercent]: item.taxCode }]
       : taxRate;
-  const taxLabel = getTaxRateName(itemTaxRates, taxPercent) || `${taxPercent}%`;
+  const taxCode = form.watch("taxCode");
+  // the rate picked: the one with the item's tax name at its percent, or the
+  // first at its percent for an item with no name
+  const taxName = getTaxRateName(itemTaxRates, taxPercent, taxCode) || taxCode;
+  const taxLabel = taxName || `${taxPercent}%`;
   // like the invoice billing table: a rate that carries its tax is broken
   // down into its base rate, a taxed item's total into its discount and tax
   const showRateBreakdown =
@@ -235,7 +251,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       discountAmount: data.discount.discountAmount,
       isSecondaryUnit: data.quantity.type === "secondary" ? true : false,
       taxPercent: hasItemTax ? taxPercent : NO_ITEM_TAX,
-      taxCode: hasItemTax ? getTaxRateName(itemTaxRates, taxPercent) : "",
+      taxCode: hasItemTax ? taxName : "",
       taxAmount: Number(taxAmount.toFixed(2)),
       rateType,
       totalAmount: Number(amount.toFixed(2)),
@@ -653,9 +669,27 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                       </FormLabel>
                       <div className="flex items-center gap-2 w-[78%]">
                         <Select
-                          value={value}
-                          onValueChange={(selectedTaxPercent) => {
+                          // the option is picked by percent and name, as
+                          // rates can repeat while names are unique
+                          value={
+                            value === NO_ITEM_TAX
+                              ? NO_ITEM_TAX
+                              : (findTaxRateOptionValue(
+                                  itemTaxRates,
+                                  value,
+                                  taxCode,
+                                ) ?? value)
+                          }
+                          onValueChange={(selectedValue) => {
+                            const {
+                              taxPercent: selectedTaxPercent,
+                              taxName: selectedTaxName,
+                            } =
+                              selectedValue === NO_ITEM_TAX
+                                ? { taxPercent: NO_ITEM_TAX, taxName: "" }
+                                : parseTaxRateOptionValue(selectedValue);
                             onChange(selectedTaxPercent);
+                            form.setValue("taxCode", selectedTaxName);
                             handleTaxPercentChange(value, selectedTaxPercent);
                           }}
                         >
@@ -664,22 +698,27 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                               className="flex-1 min-w-0"
                               size="2"
                               intent="transparent"
+                              title={
+                                (value !== NO_ITEM_TAX && taxName) || undefined
+                              }
                             >
                               <SelectValue placeholder={t("none")} />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent>
+                          <SelectContent className="max-w-64">
                             <SelectItemWithItemText value={NO_ITEM_TAX}>
                               {t("none")}
                             </SelectItemWithItemText>
-                            {itemTaxRates?.map((rateEntry) => (
-                              <SelectItemWithItemText
-                                key={Object.keys(rateEntry)[0]}
-                                value={Object.keys(rateEntry)[0]}
-                              >
-                                {rateEntry[Object.keys(rateEntry)[0]]}
-                              </SelectItemWithItemText>
-                            ))}
+                            {transformTaxOptions(itemTaxRates).map(
+                              ({ label, value: optionValue }) => (
+                                <SelectItemWithTruncatedText
+                                  key={optionValue}
+                                  value={optionValue}
+                                >
+                                  {label}
+                                </SelectItemWithTruncatedText>
+                              ),
+                            )}
                           </SelectContent>
                         </Select>
                         <div className="w-1/2 flex-shrink-0">
@@ -785,6 +824,7 @@ function useBillingItemSchema() {
       rate: z.any(),
       discount: z.any(),
       taxPercent: z.string(),
+      taxCode: z.string().optional(),
     })
     .refine((val) => val.quantity?.stock > 0, {
       message: t("quantityIsRequired"),

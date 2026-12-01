@@ -29,6 +29,7 @@ import {
   Select,
   SelectContent,
   SelectItemWithItemText,
+  SelectItemWithTruncatedText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -58,7 +59,11 @@ import {
   getConcatenatedPrefixAndSerial,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
+  findTaxRateOptionValue,
+  getTaxRateName,
   isGreaterThanGivenDigits,
+  parseTaxRateOptionValue,
+  transformTaxOptions,
 } from "@/utils";
 
 import { useCreateOrUpdatePartyWiseExpense } from "@/features/income-expense/queries-mutations";
@@ -340,6 +345,8 @@ function CreateEditExpenseForm({
 
       setValue("tax", {
         taxPercent: taxPercent,
+        // which of the rates at that percent was picked
+        taxName: getValues("tax")?.taxName,
         taxAmount: taxPercent === "None" ? "" : Number(taxAmount.toFixed(2)),
       });
 
@@ -570,8 +577,8 @@ function CreateEditExpenseForm({
             round_off: isAddRoundOff ? data.roundOff : -data.roundOff,
             additional_charges: filledCharges,
           },
-          income_expense_title_breakdown: filledItems.map(
-            mapFormValueToBreakdownItem,
+          income_expense_title_breakdown: filledItems.map((item) =>
+            mapFormValueToBreakdownItem(item, taxRate),
           ),
         }),
       );
@@ -873,11 +880,26 @@ function CreateEditExpenseForm({
                             <div className="flex items-center gap-2">
                               <FormControl>
                                 <Select
-                                  value={value.taxPercent}
-                                  onValueChange={(taxPercentValue) => {
+                                  // rates can repeat while names are unique,
+                                  // so the option is picked by both; the tax
+                                  // is saved as a bare percent, so an edited
+                                  // one shows as the first rate at its percent
+                                  value={
+                                    value.taxPercent === "None"
+                                      ? value.taxPercent
+                                      : (findTaxRateOptionValue(
+                                          taxRate,
+                                          value.taxPercent,
+                                          value.taxName,
+                                        ) ?? value.taxPercent)
+                                  }
+                                  onValueChange={(selectedValue) => {
+                                    const { taxPercent, taxName } =
+                                      parseTaxRateOptionValue(selectedValue);
                                     onChange({
                                       ...value,
-                                      taxPercent: taxPercentValue,
+                                      taxPercent,
+                                      taxName,
                                     });
                                   }}
                                 >
@@ -886,7 +908,15 @@ function CreateEditExpenseForm({
                                       size="2"
                                       ref={taxSelectRef}
                                       intent="transparent"
-                                      className="flex-shrink-0"
+                                      // capped so a long rate name truncates
+                                      className="flex-shrink-0 max-w-48"
+                                      title={
+                                        getTaxRateName(
+                                          taxRate,
+                                          value.taxPercent,
+                                          value.taxName,
+                                        ) || undefined
+                                      }
                                     >
                                       <SelectValue
                                         placeholder={t("selectTax")}
@@ -896,15 +926,18 @@ function CreateEditExpenseForm({
                                   <SelectContent
                                     sameAsTriggerWidth={false}
                                     occupyAvailableHeight={false}
+                                    className="max-w-64"
                                   >
-                                    {taxRate?.map((item) => (
-                                      <SelectItemWithItemText
-                                        key={Object.keys(item)[0]}
-                                        value={Object.keys(item)[0]}
-                                      >
-                                        {item[Object.keys(item)[0]]}
-                                      </SelectItemWithItemText>
-                                    ))}
+                                    {transformTaxOptions(taxRate).map(
+                                      ({ label, value: optionValue }) => (
+                                        <SelectItemWithTruncatedText
+                                          key={optionValue}
+                                          value={optionValue}
+                                        >
+                                          {label}
+                                        </SelectItemWithTruncatedText>
+                                      ),
+                                    )}
                                   </SelectContent>
                                 </Select>
                               </FormControl>

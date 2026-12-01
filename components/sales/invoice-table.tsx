@@ -136,7 +136,7 @@ function InvoiceTable({
   useEffect(() => {
     if (invoiceItems.length && !subtotal && isInitialCalculation) {
       const discountPercent = getValues("discount").discountPercent;
-      const taxPercent = getValues("tax").taxPercent;
+      const { taxPercent, taxName } = getValues("tax");
       setValue("totalAmount", "");
       setValue("discount", {
         discountPercent: discountPercent,
@@ -144,6 +144,8 @@ function InvoiceTable({
       });
       setValue("tax", {
         taxPercent: taxPercent,
+        // which of the rates at that percent was picked
+        taxName,
         taxAmount: "",
       });
     }
