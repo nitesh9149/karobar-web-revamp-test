@@ -577,8 +577,8 @@ function CreateEditExpenseForm({
             round_off: isAddRoundOff ? data.roundOff : -data.roundOff,
             additional_charges: filledCharges,
           },
-          income_expense_title_breakdown: filledItems.map(
-            mapFormValueToBreakdownItem,
+          income_expense_title_breakdown: filledItems.map((item) =>
+            mapFormValueToBreakdownItem(item, taxRate),
           ),
         }),
       );

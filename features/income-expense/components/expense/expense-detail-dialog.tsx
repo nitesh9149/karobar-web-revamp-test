@@ -80,7 +80,11 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
 
   const taxRate = useBusinessStore((state: any) => state.settings?.taxRate);
 
-  const getTaxLabel = (taxPercent) => {
+  // an item's tax is shown by the name it was saved with; one saved with only
+  // its percent shows as the first rate at that percent
+  const getTaxLabel = (taxPercent, taxName?: string | null) => {
+    if (taxName) return taxName;
+
     const option = (taxRate ?? []).find(
       (item) => Number(Object.keys(item)[0]) === Number(taxPercent),
     );
@@ -317,9 +321,15 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                                           <span
                                             title={getTaxLabel(
                                               item?.tax_percent,
+                                              item?.tax_code,
                                             )}
                                           >
-                                            ({getTaxLabel(item?.tax_percent)})
+                                            (
+                                            {getTaxLabel(
+                                              item?.tax_percent,
+                                              item?.tax_code,
+                                            )}
+                                            )
                                           </span>
                                         </BodyXs>
                                       )}

@@ -194,9 +194,8 @@ function ExpenseItemRow({
       ? [...(taxRate ?? []), { [taxPercent]: `${Number(taxPercent)}%` }]
       : taxRate;
   // rates can repeat ("VAT 100%" and "GST 100%") while names are unique, so
-  // the option is the one with the name picked on the item; an expense item
-  // is saved with only its percent, so a saved one shows as the first rate at
-  // its percent
+  // the option is the one with the name picked (or saved) on the item; an
+  // item saved with only its percent shows as the first rate at its percent
   const taxName = expenseItems[index]?.taxName;
   const taxOptionValue =
     taxPercent === NO_EXPENSE_ITEM_TAX
