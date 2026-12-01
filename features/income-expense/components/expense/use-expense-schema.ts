@@ -24,6 +24,9 @@ function useExpenseSchema({ isManualNumber }: { isManualNumber: boolean }) {
           discountPercent: z.any().optional(),
           discountAmount: z.coerce.number().optional(),
           taxPercent: z.string().optional(),
+          // the name of the tax rate picked, as rates can repeat; only the
+          // percent is sent
+          taxName: z.string().optional(),
           taxAmount: z.coerce.number().optional(),
           amount: z.coerce.number().optional(),
         }),
@@ -34,6 +37,7 @@ function useExpenseSchema({ isManualNumber }: { isManualNumber: boolean }) {
       }),
       tax: z.object({
         taxPercent: z.string().optional(),
+        taxName: z.string().optional(),
         taxAmount: z.coerce.number().optional(),
       }),
       charges: z.array(

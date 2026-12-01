@@ -18,12 +18,18 @@ import {
 import {
   Select,
   SelectContent as SelectContentBase,
-  SelectItemWithItemText,
+  SelectItemWithTruncatedText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslation } from "@/lib/next-i18next";
-import { cn } from "@/utils";
+import {
+  cn,
+  findTaxRateOptionValue,
+  getTaxRateName,
+  parseTaxRateOptionValue,
+  transformTaxOptions,
+} from "@/utils";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -43,14 +49,19 @@ const AddTaxDialog = ({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
+  // the tax is its percent and the name of the rate picked, as rates can
+  // repeat ("VAT 100%" and "GST 100%") while names are unique
+  const getDefaultTax = () => ({
+    taxPercent: isEditMode ? tax?.taxPercent : Object.keys(taxRate[0])[0] || "",
+    taxName: isEditMode
+      ? ((tax as { taxName?: string })?.taxName ?? "")
+      : String(Object.values(taxRate[0])[0] ?? ""),
+    taxAmount: tax?.taxAmount || 0,
+  });
+
   const formTax = useForm({
     defaultValues: {
-      tax: {
-        taxPercent: isEditMode
-          ? tax?.taxPercent
-          : Object.keys(taxRate[0])[0] || "",
-        taxAmount: tax?.taxAmount || 0,
-      },
+      tax: getDefaultTax(),
     },
   });
   const taxPercent = formTax.watch("tax").taxPercent;
@@ -79,12 +90,7 @@ const AddTaxDialog = ({
         setOpen(value);
         if (!value) {
           formTax.reset({
-            tax: {
-              taxPercent: isEditMode
-                ? tax?.taxPercent
-                : Object.keys(taxRate[0])[0] || "",
-              taxAmount: tax?.taxAmount || 0,
-            },
+            tax: getDefaultTax(),
           });
         }
       }}
@@ -115,8 +121,19 @@ const AddTaxDialog = ({
                     <div className="flex items-center gap-2">
                       <FormControl>
                         <Select
-                          value={value.taxPercent}
-                          onValueChange={(textPercentValue) => {
+                          // the option is picked by percent and name; a tax
+                          // with no name shows as the first rate at its
+                          // percent
+                          value={
+                            findTaxRateOptionValue(
+                              taxRate,
+                              value.taxPercent,
+                              value.taxName,
+                            ) ?? value.taxPercent
+                          }
+                          onValueChange={(selectedValue) => {
+                            const { taxPercent: textPercentValue, taxName } =
+                              parseTaxRateOptionValue(selectedValue);
                             if (discountAmount) {
                               const discountedTotal =
                                 subtotal - Number(discountAmount);
@@ -131,6 +148,7 @@ const AddTaxDialog = ({
                                       )
                                     : "",
                                 taxPercent: textPercentValue,
+                                taxName,
                               });
                             } else {
                               onChange({
@@ -141,28 +159,39 @@ const AddTaxDialog = ({
                                   ).toFixed(2),
                                 ),
                                 taxPercent: textPercentValue,
+                                taxName,
                               });
                             }
                           }}
                         >
                           <FormControl>
                             <SelectTrigger
-                              className="flex-shrink-0"
+                              // capped so a long rate name truncates
+                              className="flex-shrink-0 max-w-48"
                               size="2"
                               intent="transparent"
+                              title={
+                                getTaxRateName(
+                                  taxRate,
+                                  value.taxPercent,
+                                  value.taxName,
+                                ) || undefined
+                              }
                             >
                               <SelectValue placeholder={t("selectTax")} />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent>
-                            {taxRate.map((item) => (
-                              <SelectItemWithItemText
-                                key={Object.keys(item)[0]}
-                                value={Object.keys(item)[0]}
-                              >
-                                {item[Object.keys(item)[0]]}
-                              </SelectItemWithItemText>
-                            ))}
+                          <SelectContent className="max-w-64">
+                            {transformTaxOptions(taxRate).map(
+                              ({ label, value: optionValue }) => (
+                                <SelectItemWithTruncatedText
+                                  key={optionValue}
+                                  value={optionValue}
+                                >
+                                  {label}
+                                </SelectItemWithTruncatedText>
+                              ),
+                            )}
                           </SelectContent>
                         </Select>
                       </FormControl>

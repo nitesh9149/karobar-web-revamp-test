@@ -307,7 +307,9 @@ const ConfirmSaleForm = ({
         // an untaxed item is sent without meta.taxation
         ...(hasItemTax && {
           meta: toItemTaxationMeta({
-            taxName: getTaxRateName(taxRate, taxPercent) || taxCode,
+            // the item's own tax name picks among rates sharing its percent;
+            // with no name, the first rate at its percent
+            taxName: getTaxRateName(taxRate, taxPercent, taxCode) || taxCode,
             taxPercent,
             taxAmount,
             rateType,

@@ -24,7 +24,12 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { z } from "zod";
-import { cn, convertToFloat } from "@/utils";
+import {
+  cn,
+  convertToFloat,
+  parseTaxRateOptionValue,
+  toTaxRateOptionValue,
+} from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
 import { useEffect, useState } from "react";
 import { useCreateOrUpdateInventoryItem } from "@/query-mutations/inventory";
@@ -35,6 +40,7 @@ import {
   Select,
   SelectContent,
   SelectItemWithItemText,
+  SelectItemWithTruncatedText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -161,6 +167,27 @@ export const AddItemForm = ({
 
   const addInventoryFormSchema = useAddInventoryFormSchema();
 
+  const initialTaxRate = getInitialTaxRate(
+    initialvalues?.tax_rate,
+    initialvalues?.tax_code,
+    taxOptions,
+  );
+  // a rate taken out of the tax settings (or renamed) since the item was
+  // saved is still offered, under the name it was saved with, so the item
+  // keeps showing it
+  const itemTaxOptions =
+    initialTaxRate !== NO_TAX_RATE &&
+    !taxOptions?.some(({ value }) => value === initialTaxRate)
+      ? [
+          ...(taxOptions ?? []),
+          {
+            label:
+              initialvalues?.tax_code || `${Number(initialvalues?.tax_rate)}%`,
+            value: initialTaxRate,
+          },
+        ]
+      : taxOptions;
+
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
@@ -179,7 +206,7 @@ export const AddItemForm = ({
           ? initialvalues?.conversion_rate
           : settings?.defaultUnit?.conversionRate || "",
       },
-      taxRate: getInitialTaxRate(initialvalues?.tax_rate),
+      taxRate: initialTaxRate,
       salesPrice: {
         price: Number(initialvalues?.sales_price) || "",
         taxType:
@@ -351,14 +378,11 @@ export const AddItemForm = ({
     formData.append("primary_unit", measuringUnit?.primaryUnit || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
     formData.append("conversion_rate", measuringUnit?.conversionRate || "");
-    formData.append("tax_rate", isTaxRateSelected ? taxRate : "");
-    // tax_code is the name of the selected tax rate
-    formData.append(
-      "tax_code",
-      isTaxRateSelected
-        ? (taxOptions?.find(({ value }) => value === taxRate)?.label ?? "")
-        : "",
-    );
+    // the select's value carries the rate and the name of the tax rate picked
+    // (tax_code); a rate no longer listed keeps the name it was saved with
+    const { taxPercent, taxName } = parseTaxRateOptionValue(taxRate);
+    formData.append("tax_rate", isTaxRateSelected ? taxPercent : "");
+    formData.append("tax_code", isTaxRateSelected ? taxName : "");
     formData.append("code", code);
     formData.append("hs_code", hsCode);
 
@@ -589,10 +613,13 @@ export const AddItemForm = ({
                         <SelectItemWithItemText value={NO_TAX_RATE}>
                           {t("none")}
                         </SelectItemWithItemText>
-                        {taxOptions?.map(({ label, value }) => (
-                          <SelectItemWithItemText key={value} value={value}>
+                        {itemTaxOptions?.map(({ label, value }) => (
+                          <SelectItemWithTruncatedText
+                            key={value}
+                            value={value}
+                          >
                             {label}
-                          </SelectItemWithItemText>
+                          </SelectItemWithTruncatedText>
                         ))}
                       </SelectContent>
                     </Select>
@@ -1194,7 +1221,22 @@ const TAXABLE_PRICE_FIELDS = [
   "wholesalePrice",
 ];
 
-const getInitialTaxRate = (taxRate) =>
-  taxRate === undefined || taxRate === null || taxRate === ""
-    ? NO_TAX_RATE
-    : String(taxRate);
+/**
+ * The tax select value an item starts with. Rates can repeat ("VAT 100%" and
+ * "GST 100%") while names are unique, so the option is the one at the item's
+ * rate with its tax name (`tax_code`); an item saved without a name takes the
+ * first option at its rate, and a rate no longer listed keeps the item's own
+ * rate and name.
+ */
+const getInitialTaxRate = (taxRate, taxCode, taxOptions) => {
+  if (taxRate === undefined || taxRate === null || taxRate === "") {
+    return NO_TAX_RATE;
+  }
+  const optionsAtRate = (taxOptions ?? []).filter(
+    ({ percent }) => Number(percent) === Number(taxRate),
+  );
+  const option = taxCode
+    ? optionsAtRate.find(({ label }) => label === taxCode)
+    : optionsAtRate[0];
+  return option?.value ?? toTaxRateOptionValue(taxRate, taxCode ?? "");
+};

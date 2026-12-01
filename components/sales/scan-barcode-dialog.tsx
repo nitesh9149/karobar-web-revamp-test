@@ -58,6 +58,8 @@ interface BarcodeItem {
   net_quantity: string;
   low_stock: string;
   tax_rate?: string | number | null;
+  // the name of the item's tax rate
+  tax_code?: string | null;
   sales_price_with_tax?: boolean;
   purchase_price_with_tax?: boolean;
   wholesale_price_with_tax?: boolean;
@@ -223,6 +225,9 @@ const ScanBarcodeDialogContent = ({
       // with item-wise tax off, the item's tax rate is not billed and its
       // price is taken as it stands
       taxPercent: itemWiseTax ? toItemTaxPercent(item.tax_rate) : NO_ITEM_TAX,
+      // the name tells the item's tax rate apart from another rate at the
+      // same percent
+      taxCode: itemWiseTax ? (item.tax_code ?? "") : "",
       rateType: itemWiseTax
         ? getItemPriceRateType(item, priceWithTaxFlag)
         : BILLING_RATE_TYPE.without,

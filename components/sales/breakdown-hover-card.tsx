@@ -88,7 +88,9 @@ export function BreakdownRow({
     <div className="flex items-center justify-between gap-3 text-12">
       <span
         className={cn(
-          "text-default-tertiary",
+          // a label carrying a long tax rate name wraps instead of pushing
+          // the value out of the card
+          "min-w-0 break-words text-default-tertiary",
           emphasised && "text-default font-semibold",
         )}
       >

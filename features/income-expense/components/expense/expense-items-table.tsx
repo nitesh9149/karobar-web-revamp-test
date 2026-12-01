@@ -7,6 +7,7 @@ import {
   Select,
   SelectContent,
   SelectItemWithItemText,
+  SelectItemWithTruncatedText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -32,7 +33,14 @@ import { useItemWiseTaxEnabled } from "@/hooks/use-item-wise-tax-enabled";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { useUserStore } from "@/stores/user";
-import { clampDecimalInput, cn } from "@/utils";
+import {
+  clampDecimalInput,
+  cn,
+  findTaxRate,
+  findTaxRateOptionValue,
+  parseTaxRateOptionValue,
+  transformTaxOptions,
+} from "@/utils";
 import React, { useEffect, useState } from "react";
 import { useFieldArray } from "react-hook-form";
 import { getBillingItemTotals } from "@/components/sales/invoice-form-utils";
@@ -180,13 +188,22 @@ function ExpenseItemRow({
   const hasItemTax = itemWiseTax && taxPercent !== NO_EXPENSE_ITEM_TAX;
   // a rate taken out of the tax settings since the expense was saved is still
   // offered, by its percent, so the item keeps showing it
-  const isTaxRateListed = taxRate?.some(
-    (entry) => Number(Object.keys(entry)[0]) === Number(taxPercent),
-  );
+  const isTaxRateListed = !!findTaxRate(taxRate, taxPercent);
   const rowTaxRates =
     taxPercent !== NO_EXPENSE_ITEM_TAX && !isTaxRateListed
       ? [...(taxRate ?? []), { [taxPercent]: `${Number(taxPercent)}%` }]
       : taxRate;
+  // rates can repeat ("VAT 100%" and "GST 100%") while names are unique, so
+  // the option is the one with the name picked on the item; an expense item
+  // is saved with only its percent, so a saved one shows as the first rate at
+  // its percent
+  const taxName = expenseItems[index]?.taxName;
+  const taxOptionValue =
+    taxPercent === NO_EXPENSE_ITEM_TAX
+      ? NO_EXPENSE_ITEM_TAX
+      : (findTaxRateOptionValue(rowTaxRates, taxPercent, taxName) ??
+        findTaxRateOptionValue(rowTaxRates, taxPercent) ??
+        taxPercent);
   // an untaxed item has no pricing mode to speak of, so it bills without tax
   const rateType = hasItemTax
     ? (expenseItems[index]?.rateType ?? EXPENSE_RATE_TYPE.without)
@@ -266,8 +283,14 @@ function ExpenseItemRow({
   // picking a tax keeps the price before tax where it is, like the invoice
   // table: moving on or off "None" starts the rate on "without tax", and a
   // rate that carries its tax is rebuilt on the new percent
-  function handleTaxChange(selectedTaxPercent) {
+  function handleTaxChange(selectedValue) {
+    // an option's value carries the rate's percent and name
+    const { taxPercent: selectedTaxPercent, taxName: selectedTaxName } =
+      selectedValue === NO_EXPENSE_ITEM_TAX
+        ? { taxPercent: NO_EXPENSE_ITEM_TAX, taxName: "" }
+        : parseTaxRateOptionValue(selectedValue);
     setValue(`expenseItems.${index}.taxPercent`, selectedTaxPercent);
+    setValue(`expenseItems.${index}.taxName`, selectedTaxName);
     const selectedRateType =
       selectedTaxPercent === NO_EXPENSE_ITEM_TAX ||
       taxPercent === NO_EXPENSE_ITEM_TAX
@@ -421,7 +444,7 @@ function ExpenseItemRow({
           name={`expenseItems.${index}.taxPercent`}
           render={({ field }) => (
             <ExpenseTaxCell
-              value={field.value ?? NO_EXPENSE_ITEM_TAX}
+              value={taxOptionValue}
               onChange={handleTaxChange}
               taxRate={rowTaxRates}
               taxAmount={hasItemTax ? taxAmount : 0}
@@ -586,7 +609,15 @@ function ExpenseTaxCell({ value, onChange, taxRate, taxAmount }) {
 
   return (
     <TableCell className="relative p-0 h-14 border-border border w-[10%]  text-16">
-      <div className="flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
+      {/* capped so a long rate name truncates instead of widening the column */}
+      <div
+        className="flex flex-col h-full max-w-40 overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus"
+        title={
+          (value !== NO_EXPENSE_ITEM_TAX &&
+            parseTaxRateOptionValue(value).taxName) ||
+          undefined
+        }
+      >
         <Select value={value} onValueChange={onChange}>
           <SelectTrigger
             intent="ghost"
@@ -597,19 +628,16 @@ function ExpenseTaxCell({ value, onChange, taxRate, taxAmount }) {
           >
             <SelectValue placeholder={t("none")} />
           </SelectTrigger>
-          {/* the cell is too narrow to size the list by, the rate names wrap
-              when it does */}
-          <SelectContent occupyAvailableHeight={false}>
+          {/* the cell is too narrow to size the list by, so the list takes
+              its own width, capped for long rate names */}
+          <SelectContent occupyAvailableHeight={false} className="max-w-64">
             <SelectItemWithItemText value={NO_EXPENSE_ITEM_TAX}>
               {t("none")}
             </SelectItemWithItemText>
-            {taxRate?.map((item) => (
-              <SelectItemWithItemText
-                key={Object.keys(item)[0]}
-                value={Object.keys(item)[0]}
-              >
-                {item[Object.keys(item)[0]]}
-              </SelectItemWithItemText>
+            {transformTaxOptions(taxRate).map(({ label, value }) => (
+              <SelectItemWithTruncatedText key={value} value={value}>
+                {label}
+              </SelectItemWithTruncatedText>
             ))}
           </SelectContent>
         </Select>

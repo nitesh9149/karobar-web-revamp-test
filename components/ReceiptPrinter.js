@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import ReceiptPrinterEncoder from "@point-of-sale/receipt-printer-encoder";
 import { PrintIcon } from "./icons";
-import { capitalize, cn, getShippingDetailLines } from "@/utils";
+import {
+  capitalize,
+  cn,
+  getShippingDetailLines,
+  PRINTED_TAX_NAME_MAX_LENGTH,
+  truncateText,
+} from "@/utils";
 import { buttonVariants, ButtonWithLoader } from "./ui/button";
 import mixpanel from "@/lib/mixpanel";
 import { useToast } from "@/hooks/use-toast";
@@ -661,7 +667,9 @@ export default function ThermalPrinterButton({
           hsCode: invoiceSettings?.hideHsCodeOnInvoice ? "" : item.hs_code,
           discountLabel,
           discount: discountValue,
-          taxLabel: `(${taxLabel})`,
+          // long tax rate names are cut, so
+          // the tax line fits the receipt width
+          taxLabel: `(${truncateText(taxLabel, PRINTED_TAX_NAME_MAX_LENGTH)})`,
           tax: taxValue,
         };
 

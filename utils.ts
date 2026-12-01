@@ -1003,13 +1003,113 @@ function clampDecimalInput(
 /**
  * Tax rates are stored on the business meta as a list of single key entries,
  * where the key is the rate and the value its display name
- * e.g. [{ "0": "VAT 0%" }, { "13": "VAT 13%" }]. Selects want label/value.
+ * e.g. [{ "0": "VAT 0%" }, { "13": "VAT 13%" }]. Names are unique but rates
+ * can repeat ("VAT 100%" and "GST 100%" are both 100), so a tax select tells
+ * its options apart by rate and name together (see `toTaxRateOptionValue`).
  */
-function transformTaxOptions(taxRates) {
+type TaxRateEntry = Record<string, string>;
+
+function readTaxRateEntry(entry: TaxRateEntry) {
+  const [percent] = Object.keys(entry);
+  return { percent, name: entry[percent] };
+}
+
+const TAX_RATE_OPTION_SEPARATOR = "::";
+
+/**
+ * A tax select option's value: the rate's percent and name together. Options
+ * sharing a value are all treated as picked by the select, so a value of the
+ * percent alone would show "VAT 100%GST 100%" for two rates at 100%.
+ */
+function toTaxRateOptionValue(percent, name) {
+  return `${percent}${TAX_RATE_OPTION_SEPARATOR}${name ?? ""}`;
+}
+
+/** The percent and name a tax select option's value was made of. */
+function parseTaxRateOptionValue(value) {
+  const text = String(value ?? "");
+  const separatorAt = text.indexOf(TAX_RATE_OPTION_SEPARATOR);
+  if (separatorAt === -1) return { taxPercent: text, taxName: "" };
+  return {
+    taxPercent: text.slice(0, separatorAt),
+    taxName: text.slice(separatorAt + TAX_RATE_OPTION_SEPARATOR.length),
+  };
+}
+
+/**
+ * The listed tax rate a tax refers to: the one with its name at its percent.
+ * A tax with no name (one saved before names were kept, or a transaction
+ * level tax, saved as a bare percent) is taken as the first rate at its
+ * percent. Rates match by value, so "13" and "13.00" are the same.
+ */
+function findTaxRate(
+  taxRates: TaxRateEntry[] | undefined,
+  taxPercent,
+  taxName?: string,
+) {
+  const ratesAtPercent = (taxRates ?? [])
+    .map(readTaxRateEntry)
+    .filter(({ percent }) => Number(percent) === Number(taxPercent));
+  return taxName
+    ? ratesAtPercent.find(({ name }) => name === taxName)
+    : ratesAtPercent[0];
+}
+
+/**
+ * The value of the tax select option a tax refers to, or `undefined` when no
+ * listed rate matches (see `findTaxRate`).
+ */
+function findTaxRateOptionValue(
+  taxRates: TaxRateEntry[] | undefined,
+  taxPercent,
+  taxName?: string,
+) {
+  const taxRate = findTaxRate(taxRates, taxPercent, taxName);
+  return taxRate
+    ? toTaxRateOptionValue(taxRate.percent, taxRate.name)
+    : undefined;
+}
+
+/** Tax rates as select options, `percent` kept beside the option value. */
+function transformTaxOptions(taxRates: TaxRateEntry[] | undefined) {
   return (taxRates ?? []).map((entry) => {
-    const [rate] = Object.keys(entry);
-    return { label: entry[rate], value: rate };
+    const { percent, name } = readTaxRateEntry(entry);
+    return {
+      label: name,
+      value: toTaxRateOptionValue(percent, name),
+      percent,
+    };
   });
+}
+
+/**
+ * How much of a tax rate name printed outputs (PDFs, thermal receipts) show,
+ * cut with `truncateText`, so a long name fits the tax column / receipt line.
+ * The UI truncates with an ellipsis instead and shows the full name on hover.
+ */
+const PRINTED_TAX_NAME_MAX_LENGTH = 20;
+
+/**
+ * The name of the listed tax rate a tax refers to (see `findTaxRate`), e.g.
+ * "VAT 13%", or "" when no listed rate matches.
+ */
+function getTaxRateName(
+  taxRates: TaxRateEntry[] | undefined,
+  taxPercent,
+  taxName?: string,
+) {
+  return findTaxRate(taxRates, taxPercent, taxName)?.name ?? "";
+}
+
+/**
+ * Text cut to `maxLength` characters, ending in "..." when it was cut, for
+ * outputs that cannot truncate with CSS (PDFs, thermal receipts). Plain dots,
+ * not "…", since receipt printer code pages and some PDF fonts lack the glyph.
+ */
+function truncateText(text, maxLength: number) {
+  const value = String(text ?? "");
+  if (value.length <= maxLength) return value;
+  return `${value.slice(0, Math.max(maxLength - 3, 1)).trimEnd()}...`;
 }
 
 export {
@@ -1061,4 +1161,12 @@ export {
   sheetHeaderMapper,
   generateBarcodeEncoding,
   transformTaxOptions,
+  PRINTED_TAX_NAME_MAX_LENGTH,
+  getTaxRateName,
+  findTaxRate,
+  findTaxRateOptionValue,
+  toTaxRateOptionValue,
+  parseTaxRateOptionValue,
+  truncateText,
 };
+export type { TaxRateEntry };

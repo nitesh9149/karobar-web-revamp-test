@@ -52,7 +52,8 @@ const TaxRatesTable = () => {
         </TableHeader>
         <TableBody>
           {taxRates.map(({ rate, name }) => (
-            <TableRow key={rate}>
+            // names are unique, rates can repeat ("VAT 100%", "GST 100%")
+            <TableRow key={`${rate}-${name}`}>
               <TableCell className="max-w-[250px]">{name}</TableCell>
               <TableCell>{`${numberFormatter(rate)}%`}</TableCell>
             </TableRow>

@@ -10,6 +10,7 @@ import {
   Select,
   SelectContent as SelectContentBase,
   SelectItemWithItemText,
+  SelectItemWithTruncatedText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -18,7 +19,14 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { clampDecimalInput, cn } from "@/utils";
+import {
+  clampDecimalInput,
+  cn,
+  findTaxRate,
+  findTaxRateOptionValue,
+  parseTaxRateOptionValue,
+  transformTaxOptions,
+} from "@/utils";
 import { IconButton } from "@/components/ui/icon-button";
 import React, { useEffect, useRef, useState } from "react";
 import { useUserStore } from "@/stores/user";
@@ -223,22 +231,26 @@ const InvoiceTableRow = ({
     selectedItem?.tax_rate === undefined
       ? (invoiceItems[index]?.rateType ?? BILLING_RATE_TYPE.without)
       : getItemPriceRateType(selectedItem, withTaxFlag);
-  // a rate taken out of the tax settings since the row was billed is still
-  // offered, under the name it was saved with, so the row keeps showing it
-  const savedTaxCode = invoiceItems[index]?.taxCode;
-  const isTaxRateListed = taxRate?.some(
-    (entry) => Number(Object.keys(entry)[0]) === Number(taxPercent),
-  );
+  // the row's tax is its rate and the name of the tax rate it was picked as,
+  // as rates can repeat ("VAT 100%" and "GST 100%") while names are unique
+  const taxCode = invoiceItems[index]?.taxCode;
+  const listedTaxRate =
+    taxPercent === NO_ITEM_TAX
+      ? undefined
+      : findTaxRate(taxRate, taxPercent, taxCode);
+  // a rate taken out of the tax settings (or renamed) since the row was
+  // billed is still offered, under the name it was saved with, so the row
+  // keeps showing it
   const rowTaxRates =
-    taxPercent !== NO_ITEM_TAX && savedTaxCode && !isTaxRateListed
-      ? [...(taxRate ?? []), { [taxPercent]: savedTaxCode }]
+    taxPercent !== NO_ITEM_TAX && taxCode && !listedTaxRate
+      ? [...(taxRate ?? []), { [taxPercent]: taxCode }]
       : taxRate;
-  const rowTaxRateEntry = rowTaxRates?.find(
-    (entry) => Number(Object.keys(entry)[0]) === Number(taxPercent),
-  );
-  const taxLabel = rowTaxRateEntry
-    ? String(Object.values(rowTaxRateEntry)[0])
-    : `${taxPercent}%`;
+  const taxOptionValue =
+    taxPercent === NO_ITEM_TAX
+      ? NO_ITEM_TAX
+      : (findTaxRateOptionValue(rowTaxRates, taxPercent, taxCode) ??
+        String(taxPercent));
+  const taxLabel = listedTaxRate?.name || taxCode || `${taxPercent}%`;
   // a rate that carries its tax is broken down into the base rate it holds
   const showRateBreakdown =
     hasItemTax && rateType === BILLING_RATE_TYPE.with && Number(rate) > 0;
@@ -508,6 +520,12 @@ const InvoiceTableRow = ({
                         settings?.itemWiseTax
                           ? toItemTaxPercent(data?.tax_rate)
                           : NO_ITEM_TAX,
+                      );
+                      // the name tells the item's tax rate apart from another
+                      // rate at the same percent
+                      form.setValue(
+                        `invoiceItems.${index}.taxCode`,
+                        settings?.itemWiseTax ? (data?.tax_code ?? "") : "",
                       );
                       // the rate bills the way the item saved its price, so a
                       // price that includes its tax is not taxed again
@@ -828,13 +846,19 @@ const InvoiceTableRow = ({
             render={({ field }) => {
               return (
                 <InvoiceInputCell
-                  value={toItemTaxPercent(field.value)}
+                  value={taxOptionValue}
                   name="tax"
                   disabled={!isTaxableItem || !canCarryItemTax}
                   taxRate={rowTaxRates}
                   taxAmount={invoiceItems[index]?.taxAmount}
-                  onValueChange={(selectedTaxPercent) => {
+                  onValueChange={(selectedValue) => {
+                    // an option's value carries the rate's percent and name
+                    const { taxPercent: selectedTaxPercent, taxName } =
+                      selectedValue === NO_ITEM_TAX
+                        ? { taxPercent: NO_ITEM_TAX, taxName: "" }
+                        : parseTaxRateOptionValue(selectedValue);
                     field.onChange(selectedTaxPercent);
+                    form.setValue(`invoiceItems.${index}.taxCode`, taxName);
                     // moving off "None" reveals the pricing mode dropdown, which
                     // starts on "without tax" however the row was priced before
                     const selectedRateType =
@@ -1038,6 +1062,10 @@ const InvoiceTableRow = ({
             settings?.itemWiseTax
               ? toItemTaxPercent(data?.tax_rate)
               : NO_ITEM_TAX,
+          );
+          form.setValue(
+            `invoiceItems.${index}.taxCode`,
+            settings?.itemWiseTax ? (data?.tax_code ?? "") : "",
           );
           form.setValue(
             `invoiceItems.${index}.rateType`,
@@ -1301,11 +1329,18 @@ const InvoiceInputCell = React.forwardRef<
         ) : name === "tax" ? (
           <div
             className={cn(
-              "flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus",
+              // capped so a long rate name truncates instead of widening the
+              // column
+              "flex flex-col h-full max-w-40 overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus",
               // the trigger itself takes no pointer events once disabled, so
               // the cursor has to come from the cell around it
               props.disabled && "cursor-not-allowed hover:bg-background",
             )}
+            title={
+              (value !== NO_ITEM_TAX &&
+                parseTaxRateOptionValue(value).taxName) ||
+              undefined
+            }
           >
             <Select value={value} {...props}>
               <SelectTrigger
@@ -1320,19 +1355,16 @@ const InvoiceInputCell = React.forwardRef<
               >
                 <SelectValue placeholder={t("none")} />
               </SelectTrigger>
-              {/* the trigger is too narrow to size the list by, the rate
-                  names wrap when it does */}
-              <SelectContent occupyAvailableHeight={false}>
+              {/* the trigger is too narrow to size the list by, so the list
+                  takes its own width, capped for long rate names */}
+              <SelectContent occupyAvailableHeight={false} className="max-w-64">
                 <SelectItemWithItemText value={NO_ITEM_TAX}>
                   {t("none")}
                 </SelectItemWithItemText>
-                {taxRate?.map((item) => (
-                  <SelectItemWithItemText
-                    key={Object.keys(item)[0]}
-                    value={Object.keys(item)[0]}
-                  >
-                    {item[Object.keys(item)[0]]}
-                  </SelectItemWithItemText>
+                {transformTaxOptions(taxRate).map(({ label, value }) => (
+                  <SelectItemWithTruncatedText key={value} value={value}>
+                    {label}
+                  </SelectItemWithTruncatedText>
                 ))}
               </SelectContent>
             </Select>

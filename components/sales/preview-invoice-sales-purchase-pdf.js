@@ -31,7 +31,14 @@ import {
   insertSpacesEvery,
   toPdfImageSrc,
 } from "@/components/pdf-components";
-import { capitalize, getShippingDetailLines } from "@/utils";
+// a PDF cannot truncate with an ellipsis or show a name on hover, so long tax
+// rate names are cut to fit the tax column
+import {
+  capitalize,
+  getShippingDetailLines,
+  PRINTED_TAX_NAME_MAX_LENGTH,
+  truncateText,
+} from "@/utils";
 import {
   getSavedBillingItemTotals,
   sumSavedBillingItemTotals,
@@ -626,7 +633,7 @@ const InvoiceTable = ({
                     {currencyPositionFormatter(taxAmount)}
                     {"\n"}
                     <PDFInvoiceTableSubcell>
-                      ({taxLabel})
+                      ({truncateText(taxLabel, PRINTED_TAX_NAME_MAX_LENGTH)})
                     </PDFInvoiceTableSubcell>
                   </>
                 ) : (
@@ -817,7 +824,7 @@ const InvoiceTableCompact = ({
                     {currencyPositionFormatter(taxAmount)}
                     {"\n"}
                     <PDFInvoiceTableSubcell>
-                      ({taxLabel})
+                      ({truncateText(taxLabel, PRINTED_TAX_NAME_MAX_LENGTH)})
                     </PDFInvoiceTableSubcell>
                   </>
                 ) : (
@@ -924,7 +931,7 @@ const InvoiceTableThermal = ({
             value: numberFormatter(decimalFormatter(discountAmount)),
           },
           taxAmount > 0 && {
-            label: `${t("tax")}(${taxLabel}):`,
+            label: `${t("tax")}(${truncateText(taxLabel, PRINTED_TAX_NAME_MAX_LENGTH)}):`,
             value: numberFormatter(
               decimalFormatter(Number(taxAmount.toFixed(2))),
             ),

@@ -279,6 +279,28 @@ const SelectItemWithItemText = React.forwardRef<
 
 SelectItemWithItemText.displayName = "SelectItemWithItemText";
 
+/**
+ * An option whose text stays on one line, cut off with an ellipsis, and shows
+ * in full on hover, for user-named options that can run long (e.g. tax rate
+ * names). The list needs a width to cut to: a `sameAsTriggerWidth` or
+ * `max-w-*` `SelectContent`.
+ */
+const SelectItemWithTruncatedText = React.forwardRef<
+  React.ElementRef<typeof SelectItem>,
+  React.ComponentPropsWithoutRef<typeof SelectItem>
+>(({ className, children, title, ...props }, ref) => (
+  <SelectItem
+    ref={ref}
+    className={className}
+    title={title ?? (typeof children === "string" ? children : undefined)}
+    {...props}
+  >
+    <SelectItemText className="truncate">{children}</SelectItemText>
+  </SelectItem>
+));
+
+SelectItemWithTruncatedText.displayName = "SelectItemWithTruncatedText";
+
 const SelectSeparator = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Separator>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>
@@ -335,6 +357,7 @@ export {
   SelectSeparator,
   SelectItemText,
   SelectItemWithItemText,
+  SelectItemWithTruncatedText,
   selectTriggerVariants,
   SelectJustifyBetween,
   SelectLoader,

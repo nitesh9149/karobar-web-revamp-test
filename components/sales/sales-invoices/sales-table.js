@@ -842,7 +842,12 @@ const SalesDialogContent = ({
                                     <p className="text-nowrap">
                                       {currencyFormatter(itemTaxAmount)}
                                     </p>
-                                    <p className="text-default-secondary text-12">
+                                    {/* a long rate name truncates, in full
+                                        on hover */}
+                                    <p
+                                      className="ml-auto max-w-40 truncate text-default-secondary text-12"
+                                      title={taxLabel}
+                                    >
                                       ({taxLabel})
                                     </p>
                                   </>

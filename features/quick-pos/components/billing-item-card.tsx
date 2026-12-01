@@ -36,7 +36,7 @@ const BillingItemCard = ({ item, remove, update, index }) => {
 
   const hasItemTax = hasQuickPosItemTax(item, itemWiseTax);
   const taxLabel =
-    getTaxRateName(taxRate, item?.taxPercent) ||
+    getTaxRateName(taxRate, item?.taxPercent, item?.taxCode) ||
     `${item?.taxCode || t("tax")} ${Number(item?.taxPercent)}%`;
 
   // Cap the quantity control at available stock when the setting is on.
@@ -107,8 +107,14 @@ const BillingItemCard = ({ item, remove, update, index }) => {
         </BodySm>
       )}
       {hasItemTax && Number(item?.taxAmount) > 0 && (
-        <BodySm>
-          {taxLabel} = {currencyFormatter(item?.taxAmount)}
+        // a long rate name truncates, in full on hover; the amount stays whole
+        <BodySm className="flex max-w-full gap-1">
+          <span className="truncate" title={taxLabel}>
+            {taxLabel}
+          </span>
+          <span className="flex-shrink-0 whitespace-nowrap">
+            = {currencyFormatter(item?.taxAmount)}
+          </span>
         </BodySm>
       )}
       <div className="flex justify-between items-center gap-2 w-full">

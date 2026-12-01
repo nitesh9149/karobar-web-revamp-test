@@ -18,11 +18,17 @@ import { Input, InputwithIcons, PositiveDecimalInput } from "../ui/input";
 import { HSCodeInput, HS_CODE_MAX_LENGTH } from "@/components/hs-code-input";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
-import { cn, convertToFloat, transformTaxOptions } from "@/utils";
+import {
+  cn,
+  convertToFloat,
+  parseTaxRateOptionValue,
+  transformTaxOptions,
+} from "@/utils";
 import {
   Select,
   SelectContent,
   SelectItemWithItemText,
+  SelectItemWithTruncatedText,
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
@@ -225,14 +231,11 @@ const AddnewItemForm = ({
 
     const isTaxRateSelected = taxRate !== NO_TAX_RATE;
 
-    formData.append("tax_rate", isTaxRateSelected ? taxRate : "");
-    // tax_code is the name of the selected tax rate
-    formData.append(
-      "tax_code",
-      isTaxRateSelected
-        ? (taxOptions?.find(({ value }) => value === taxRate)?.label ?? "")
-        : "",
-    );
+    // the select's value carries the rate and the name of the tax rate picked
+    // (tax_code), as rates can repeat while names are unique
+    const { taxPercent, taxName } = parseTaxRateOptionValue(taxRate);
+    formData.append("tax_rate", isTaxRateSelected ? taxPercent : "");
+    formData.append("tax_code", isTaxRateSelected ? taxName : "");
     formData.append(
       "sales_price_with_tax",
       isTaxRateSelected && salesPrice?.taxType === "with",
@@ -380,9 +383,12 @@ const AddnewItemForm = ({
                             {t("none")}
                           </SelectItemWithItemText>
                           {taxOptions?.map(({ label, value }) => (
-                            <SelectItemWithItemText key={value} value={value}>
+                            <SelectItemWithTruncatedText
+                              key={value}
+                              value={value}
+                            >
                               {label}
-                            </SelectItemWithItemText>
+                            </SelectItemWithTruncatedText>
                           ))}
                         </SelectContent>
                       </Select>

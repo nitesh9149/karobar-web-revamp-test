@@ -38,6 +38,9 @@ export interface ExpenseItemFormValue {
   discountPercent: number | string;
   discountAmount: number | string;
   taxPercent?: string;
+  // the name of the tax rate picked, which tells it apart from another rate
+  // at the same percent; only the percent is saved
+  taxName?: string;
   taxAmount: number | string;
   amount: number | string;
 }

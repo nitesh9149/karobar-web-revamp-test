@@ -34,7 +34,11 @@ import {
   getConcatenatedPrefixAndSerial,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
+  findTaxRateOptionValue,
+  getTaxRateName,
   getTransactionStatusTransKey,
+  parseTaxRateOptionValue,
+  transformTaxOptions,
   isGreaterThanGivenDigits,
   updatePrefixInLocalStorage,
 } from "@/utils";
@@ -53,6 +57,7 @@ import {
   Select,
   SelectContent as SelectContentBase,
   SelectItemWithItemText,
+  SelectItemWithTruncatedText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -568,6 +573,8 @@ function CreateEditInvoiceForm({
 
       setValue("tax", {
         taxPercent: taxPercent,
+        // which of the rates at that percent was picked
+        taxName: getValues("tax")?.taxName,
         taxAmount: taxPercent === "None" ? "" : Number(taxAmount.toFixed(2)),
       });
 
@@ -1243,14 +1250,11 @@ function CreateEditInvoiceForm({
         ) &&
         taxPercent !== NO_ITEM_TAX &&
         !!taxPercent;
-      // the tax settings key each name by its rate, while the schema has
-      // already turned the row's rate into a number
-      const taxRateEntry = taxRate?.find(
-        (entry) => Number(Object.keys(entry)[0]) === Number(taxPercent),
-      );
-      const taxName = taxRateEntry
-        ? taxRateEntry[Object.keys(taxRateEntry)[0]]
-        : taxCode;
+      // the name of the tax rate picked on the row: rates can repeat while
+      // names are unique, so the row's name picks the rate at its percent; a
+      // row with no name (billed before names were kept) takes the first rate
+      // at its percent, and a rate no longer listed keeps its saved name
+      const taxName = getTaxRateName(taxRate, taxPercent, taxCode) || taxCode;
       return {
         item: name?.idx,
         ...(editMode &&
@@ -1922,8 +1926,24 @@ function CreateEditInvoiceForm({
                             <div className="flex items-center gap-2">
                               <FormControl>
                                 <Select
-                                  value={value.taxPercent}
-                                  onValueChange={(textPercentValue) => {
+                                  // rates can repeat while names are unique,
+                                  // so the option is picked by both; the tax
+                                  // is saved as a bare percent, so an edited
+                                  // one shows as the first rate at its percent
+                                  value={
+                                    value.taxPercent === "None"
+                                      ? value.taxPercent
+                                      : (findTaxRateOptionValue(
+                                          taxRate,
+                                          value.taxPercent,
+                                          value.taxName,
+                                        ) ?? value.taxPercent)
+                                  }
+                                  onValueChange={(selectedValue) => {
+                                    const {
+                                      taxPercent: textPercentValue,
+                                      taxName,
+                                    } = parseTaxRateOptionValue(selectedValue);
                                     if (
                                       form.getValues("discount").discountAmount
                                     ) {
@@ -1945,11 +1965,13 @@ function CreateEditInvoiceForm({
                                               )
                                             : "",
                                         taxPercent: textPercentValue,
+                                        taxName,
                                       });
                                     } else {
                                       onChange({
                                         ...value,
                                         taxPercent: textPercentValue,
+                                        taxName,
                                       });
                                     }
                                   }}
@@ -1959,22 +1981,32 @@ function CreateEditInvoiceForm({
                                       size="2"
                                       ref={taxSelectRef}
                                       intent="transparent"
-                                      className="flex-shrink-0"
+                                      // capped so a long rate name truncates
+                                      className="flex-shrink-0 max-w-48"
+                                      title={
+                                        getTaxRateName(
+                                          taxRate,
+                                          value.taxPercent,
+                                          value.taxName,
+                                        ) || undefined
+                                      }
                                     >
                                       <SelectValue
                                         placeholder={t("selectTax")}
                                       />
                                     </SelectTrigger>
                                   </FormControl>
-                                  <SelectContent>
-                                    {taxRate?.map((item) => (
-                                      <SelectItemWithItemText
-                                        key={Object.keys(item)[0]}
-                                        value={Object.keys(item)[0]}
-                                      >
-                                        {item[Object.keys(item)[0]]}
-                                      </SelectItemWithItemText>
-                                    ))}
+                                  <SelectContent className="max-w-64">
+                                    {transformTaxOptions(taxRate).map(
+                                      ({ label, value: optionValue }) => (
+                                        <SelectItemWithTruncatedText
+                                          key={optionValue}
+                                          value={optionValue}
+                                        >
+                                          {label}
+                                        </SelectItemWithTruncatedText>
+                                      ),
+                                    )}
                                   </SelectContent>
                                 </Select>
                               </FormControl>
@@ -2798,6 +2830,9 @@ function useInvoiceSchema({
       ),
       tax: z.object({
         taxPercent: z.string().optional(),
+        // the name of the tax rate picked, as rates can repeat; only the
+        // percent is sent
+        taxName: z.string().optional(),
         taxAmount: z.coerce.number().optional(),
       }),
       totalAmount: z.coerce
