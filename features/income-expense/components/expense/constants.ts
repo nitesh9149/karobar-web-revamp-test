@@ -45,6 +45,22 @@ export interface ExpenseItemFormValue {
   taxName?: string;
   taxAmount: number | string;
   amount: number | string;
+  // whether the item was saved with item tax, so it keeps its tax flow while
+  // the expense is edited even with item-wise tax off
+  savedWithTax?: boolean;
+}
+
+/**
+ * Whether an expense item can be taxed, like `canBillingRowCarryItemTax` for
+ * the invoice table: every item can with item-wise tax on; with it off only an
+ * item the expense was saved with item tax for, which stays editable (its tax
+ * can be changed, or cleared and picked again) while it is on the expense.
+ */
+export function canExpenseItemCarryTax(
+  item: Pick<ExpenseItemFormValue, "savedWithTax"> | null | undefined,
+  itemWiseTax: boolean,
+) {
+  return !!itemWiseTax || !!item?.savedWithTax;
 }
 
 /**
@@ -108,7 +124,7 @@ export function readExpenseItemTaxation(item: ExpenseItemBreakdown) {
 export function mapBreakdownItemToFormValue(
   item: ExpenseItemBreakdown,
 ): ExpenseItemFormValue {
-  const { taxPercent, taxName, taxAmount, rateType } =
+  const { hasTax, taxPercent, taxName, taxAmount, rateType } =
     readExpenseItemTaxation(item);
   return {
     name: item?.name ?? "",
@@ -121,6 +137,7 @@ export function mapBreakdownItemToFormValue(
     taxName,
     taxAmount: Number(taxAmount) || "",
     amount: Number(item?.amount) || Number(item?.quantity) * Number(item?.rate),
+    savedWithTax: hasTax,
   };
 }
 
@@ -133,14 +150,18 @@ function toNullableNumber(value: number | string) {
 export function mapFormValueToBreakdownItem(
   item: ExpenseItemFormValue,
   taxRates: TaxRateEntry[],
+  itemWiseTax: boolean,
 ): ExpenseItemBreakdown {
   const quantity = toNullableNumber(item.quantity);
   const rate = toNullableNumber(item.rate);
   const amount = toNullableNumber(item.amount);
   const discountPercent = Number(item.discountPercent) || 0;
   const discountAmount = Number(item.discountAmount) || 0;
+  // with item-wise tax off only an item saved with item tax sends tax fields
   const hasTax =
-    item.taxPercent !== NO_EXPENSE_ITEM_TAX && Boolean(item.taxPercent);
+    canExpenseItemCarryTax(item, itemWiseTax) &&
+    item.taxPercent !== NO_EXPENSE_ITEM_TAX &&
+    Boolean(item.taxPercent);
   // an untaxed item's rate is always without tax
   const rateType = hasTax
     ? item.rateType || EXPENSE_RATE_TYPE.without

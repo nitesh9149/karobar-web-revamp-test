@@ -343,6 +343,15 @@ const ConfirmSaleForm = ({
     formData.append("billing_total", subtotal.toFixed(2));
     formData.append("total_amount", totalAmount);
 
+    // the bill-level tax rate picked in the tax dialog; a tax with no name
+    // picked (added with the country's default rate) takes the first rate at
+    // its percent, and goes without `taxation` when no rate has that percent
+    const billTaxPercent = invoiceForm.tax?.taxPercent;
+    const hasBillTax = !!billTaxPercent && billTaxPercent !== "None";
+    const billTaxName = hasBillTax
+      ? invoiceForm.tax?.taxName || getTaxRateName(taxRate, billTaxPercent)
+      : "";
+
     formData.append(
       "meta",
       JSON.stringify({
@@ -353,6 +362,9 @@ const ConfirmSaleForm = ({
           discount_amount: invoiceForm.discount.discountAmount || 0,
           additional_charges: additionalCharges,
         },
+        taxation: billTaxName
+          ? { name: billTaxName, rate: Number(billTaxPercent) }
+          : null,
         billing_items: billingItems.length ? billingItems : [],
       }),
     );

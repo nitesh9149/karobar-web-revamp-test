@@ -36,22 +36,82 @@ import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
 import { i18n, useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { BodySm } from "@/components/ui/typography";
+
+/**
+ * The tax purchase/expense report shows each row's type with its number
+ * ("Purchase #1") and an expense's category with its party under it; the tax
+ * sales report keeps the invoice number and party name.
+ */
+export const isVatPurchaseReport = (type) => type === "purchase";
+
+/**
+ * The party column of a tax purchase/expense report row: an expense shows its
+ * category, with its party (if any) under it; a purchase shows its party, or
+ * "Cash Purchase" when it has none.
+ */
+export function getVatReportRowNames(transaction, t) {
+  if (transaction?.type === "expense") {
+    const category = transaction?.category_title || transaction?.category_name;
+    // an expense with no party comes with "Cash Purchase" as its party name
+    // (in English or the request's language), which is not shown
+    const partyName = [
+      "Cash Purchase",
+      t(TRANSACTION_PARTY_NAME_MAP.purchase),
+    ].includes(transaction?.party_name)
+      ? ""
+      : transaction?.party_name || "";
+    return {
+      name: category || partyName,
+      partyName: category ? partyName : "",
+    };
+  }
+
+  const cashName = TRANSACTION_PARTY_NAME_MAP[transaction?.type];
+  return {
+    name: transaction?.party_name || (cashName ? t(cashName) : ""),
+    partyName: "",
+  };
+}
 
 function useVatReportColumnMap() {
   const { t } = useTranslation();
   const country = useUserCountry();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   return useCallback(
     (type) => [
       { column: "date", accessor: (value) => value?.date, type: "date" },
-      {
-        column: "invoiceNo",
-        accessor: (value) => value.manual_number || value.number,
-      },
-      {
-        column: "partyName",
-        accessor: (value) =>
-          value?.party_name || t(TRANSACTION_PARTY_NAME_MAP[type]),
-      },
+      ...(isVatPurchaseReport(type)
+        ? [
+            {
+              column: "txnType",
+              accessor: (value) =>
+                translateTypeWithNumber({
+                  type: value?.type,
+                  number: value?.number,
+                  manualNumber: value?.manual_number,
+                }),
+            },
+            {
+              column: "partyName",
+              accessor: (value) => {
+                const { name, partyName } = getVatReportRowNames(value, t);
+                return partyName ? `${name} (${partyName})` : name;
+              },
+            },
+          ]
+        : [
+            {
+              column: "invoiceNo",
+              accessor: (value) => value.manual_number || value.number,
+            },
+            {
+              column: "partyName",
+              accessor: (value) =>
+                value?.party_name || t(TRANSACTION_PARTY_NAME_MAP[type]),
+            },
+          ]),
       ...(country.enablePan
         ? [
             {
@@ -76,7 +136,7 @@ function useVatReportColumnMap() {
         type: "amount",
       },
     ],
-    [t, country],
+    [t, country, translateTypeWithNumber],
   );
 }
 
@@ -197,7 +257,11 @@ const VATSalesReportSection = ({ type = "sale" }) => {
             <TableHeader>
               <TableRow>
                 <TableHead>{t("date")}</TableHead>
-                <TableHead>{t("invoiceNo")}.</TableHead>
+                {isVatPurchaseReport(type) ? (
+                  <TableHead>{t("txnType")}</TableHead>
+                ) : (
+                  <TableHead>{t("invoiceNo")}.</TableHead>
+                )}
                 <TableHead>{t("partyName")}</TableHead>
                 {country.enablePan && (
                   <TableHead>{t(country.reportPanNumberTerm)}.</TableHead>
@@ -214,6 +278,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                 salesData?.map((transaction) => (
                   <TransactionRow
                     key={transaction.idx}
+                    type={type}
                     country={country}
                     transaction={{ ...transaction }}
                   />
@@ -228,9 +293,15 @@ const VATSalesReportSection = ({ type = "sale" }) => {
   );
 };
 
-const TransactionRow = ({ country, transaction }) => {
+const TransactionRow = ({ type, country, transaction }) => {
   const { t } = useTranslation();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const translatedTypeWithNo = useTranslatedTypeWithNumber()({
+    type: transaction?.type,
+    number: transaction?.number,
+    manualNumber: transaction?.manual_number,
+  });
+  const { name, partyName } = getVatReportRowNames(transaction, t);
   return (
     <TransactionRowWrapper transaction={transaction}>
       <TableCell>
@@ -240,14 +311,34 @@ const TransactionRow = ({ country, transaction }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell className="max-w-44">
-        {transaction.manual_number || transaction.number || TABLE_FALLBACK_TEXT}
-      </TableCell>
-      <TableCell>
-        {transaction.party_name ||
-          t(TRANSACTION_PARTY_NAME_MAP[transaction?.type])}
-        {transaction?.category_title && ` (${transaction.category_title})`}
-      </TableCell>
+      {isVatPurchaseReport(type) ? (
+        <>
+          <TableCell className="break-words max-w-44">
+            {translatedTypeWithNo || TABLE_FALLBACK_TEXT}
+          </TableCell>
+          <TableCell className="max-w-48">
+            {name || TABLE_FALLBACK_TEXT}
+            {partyName && (
+              <BodySm className="mt-1 text-default-secondary">
+                {partyName}
+              </BodySm>
+            )}
+          </TableCell>
+        </>
+      ) : (
+        <>
+          <TableCell className="max-w-44">
+            {transaction.manual_number ||
+              transaction.number ||
+              TABLE_FALLBACK_TEXT}
+          </TableCell>
+          <TableCell>
+            {transaction.party_name ||
+              t(TRANSACTION_PARTY_NAME_MAP[transaction?.type])}
+            {transaction?.category_title && ` (${transaction.category_title})`}
+          </TableCell>
+        </>
+      )}
       {country.enablePan && (
         <TableCell>
           {transaction?.pan_number ? (

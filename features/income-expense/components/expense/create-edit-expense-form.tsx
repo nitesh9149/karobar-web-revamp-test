@@ -68,6 +68,7 @@ import {
 
 import { useCreateOrUpdatePartyWiseExpense } from "@/features/income-expense/queries-mutations";
 import {
+  canExpenseItemCarryTax,
   EXPENSE_LIST_LINK,
   mapBreakdownItemToFormValue,
   mapFormValueToBreakdownItem,
@@ -215,6 +216,9 @@ function CreateEditExpenseForm({
         detailTaxPercent === null || detailTaxPercent === undefined
           ? "None"
           : String(detailTaxPercent),
+      // the name the bill-level tax was saved with picks its rate among rates
+      // at the same percent; one saved without it shows as the first rate
+      taxName: detailsMeta?.taxation?.name ?? "",
       taxAmount: "",
     },
     charges:
@@ -269,10 +273,12 @@ function CreateEditExpenseForm({
   // but it is only ever a warning, like the invoice form, the expense still
   // saves
   const showBothTaxLevelsWarning =
-    itemWiseTax &&
     taxPercent !== NO_EXPENSE_ITEM_TAX &&
     !!expenseItems?.some(
-      (item) => item?.taxPercent && item.taxPercent !== NO_EXPENSE_ITEM_TAX,
+      (item) =>
+        canExpenseItemCarryTax(item, itemWiseTax) &&
+        item?.taxPercent &&
+        item.taxPercent !== NO_EXPENSE_ITEM_TAX,
     );
   const roundOffValue = form.watch("roundOff");
   const charges = form
@@ -577,8 +583,19 @@ function CreateEditExpenseForm({
             round_off: isAddRoundOff ? data.roundOff : -data.roundOff,
             additional_charges: filledCharges,
           },
+          // the bill-level tax rate picked; one with no name picked takes the
+          // first rate at its percent
+          taxation:
+            data.tax.taxPercent === "None"
+              ? null
+              : {
+                  name:
+                    data.tax.taxName ||
+                    getTaxRateName(taxRate, data.tax.taxPercent),
+                  rate: Number(data.tax.taxPercent),
+                },
           income_expense_title_breakdown: filledItems.map((item) =>
-            mapFormValueToBreakdownItem(item, taxRate),
+            mapFormValueToBreakdownItem(item, taxRate, itemWiseTax),
           ),
         }),
       );

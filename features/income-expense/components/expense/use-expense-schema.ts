@@ -29,6 +29,9 @@ function useExpenseSchema({ isManualNumber }: { isManualNumber: boolean }) {
           taxName: z.string().optional(),
           taxAmount: z.coerce.number().optional(),
           amount: z.coerce.number().optional(),
+          // kept so a row saved with item tax still sends it with item-wise
+          // tax off (see `canExpenseItemCarryTax`)
+          savedWithTax: z.boolean().optional(),
         }),
       ),
       discount: z.object({
