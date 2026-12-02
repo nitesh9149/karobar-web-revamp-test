@@ -1223,7 +1223,10 @@ function CreateEditInvoiceForm({
       return;
     }
 
+    // only a due date that is shown (and so sent) is checked; an order paid in
+    // full by its advance keeps its date in the form while the field is hidden
     const isOverdue =
+      isShowDueDate &&
       new Date(data.dueDate).getTime() < new Date(data.date).getTime();
 
     if (isOverdue) {

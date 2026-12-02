@@ -45,6 +45,7 @@ import React, { useEffect, useState } from "react";
 import { useFieldArray } from "react-hook-form";
 import { getBillingItemTotals } from "@/components/sales/invoice-form-utils";
 import {
+  canExpenseItemCarryTax,
   EMPTY_EXPENSE_ITEM,
   EXPENSE_RATE_TYPE,
   EXPENSE_RATE_TYPE_OPTIONS,
@@ -63,6 +64,12 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
   });
 
   const expenseItems = form.watch("expenseItems");
+
+  // with item-wise tax off the tax column stays only while an item saved with
+  // item tax is still on the expense being edited, like the invoice table
+  const showTaxColumn =
+    itemWiseTax ||
+    !!expenseItems?.some((item) => canExpenseItemCarryTax(item, itemWiseTax));
 
   const { subtotal, totalTaxAmount } = (expenseItems ?? []).reduce(
     (total, curr) => ({
@@ -109,7 +116,7 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
             <TableHead className="border-r border-border">
               {t("discount")}
             </TableHead>
-            {itemWiseTax && (
+            {showTaxColumn && (
               <TableHead className="border-r border-border">
                 {t("tax")}
               </TableHead>
@@ -125,7 +132,11 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
               index={index}
               editMode={editMode}
               taxRate={taxRate}
-              itemWiseTax={itemWiseTax}
+              showTaxColumn={showTaxColumn}
+              canCarryItemTax={canExpenseItemCarryTax(
+                expenseItems?.[index],
+                itemWiseTax,
+              )}
               remove={remove}
             />
           ))}
@@ -141,7 +152,7 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
                 {t("subTotal")}
               </BodySm>
             </TableCell>
-            {itemWiseTax && (
+            {showTaxColumn && (
               <TableCell className="py-0 bg-secondary">
                 <BodySm className="font-medium text-default">
                   {totalTaxAmount > 0 && currencyFormatter(totalTaxAmount)}
@@ -165,7 +176,12 @@ function ExpenseItemRow({
   index,
   editMode,
   taxRate,
-  itemWiseTax,
+  // whether the tax column is shown, which with item-wise tax off it is while
+  // an item saved with item tax is on the expense being edited
+  showTaxColumn,
+  // whether this item can be taxed: any item with item-wise tax on, otherwise
+  // only one the expense was saved with item tax for
+  canCarryItemTax,
   remove,
 }) {
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
@@ -185,7 +201,7 @@ function ExpenseItemRow({
   const taxPercent = expenseItems[index]?.taxPercent ?? NO_EXPENSE_ITEM_TAX;
   const taxAmount = Number(expenseItems[index]?.taxAmount) || 0;
 
-  const hasItemTax = itemWiseTax && taxPercent !== NO_EXPENSE_ITEM_TAX;
+  const hasItemTax = canCarryItemTax && taxPercent !== NO_EXPENSE_ITEM_TAX;
   // a rate taken out of the tax settings since the expense was saved is still
   // offered, by its percent, so the item keeps showing it
   const isTaxRateListed = !!findTaxRate(taxRate, taxPercent);
@@ -208,14 +224,15 @@ function ExpenseItemRow({
     ? (expenseItems[index]?.rateType ?? EXPENSE_RATE_TYPE.without)
     : EXPENSE_RATE_TYPE.without;
 
-  // with item-wise tax turned off in the inventory settings, a tax saved on
-  // the item no longer applies, so it is dropped like the invoice table does
+  // an item that cannot be taxed (item-wise tax off and not saved with item
+  // tax) bills untaxed; an item saved with item tax keeps it, editable
   useEffect(() => {
-    if (!itemWiseTax && taxPercent !== NO_EXPENSE_ITEM_TAX) {
+    if (!canCarryItemTax && taxPercent !== NO_EXPENSE_ITEM_TAX) {
       setValue(`expenseItems.${index}.taxPercent`, NO_EXPENSE_ITEM_TAX);
+      setValue(`expenseItems.${index}.taxName`, "");
       setValue(`expenseItems.${index}.rateType`, EXPENSE_RATE_TYPE.without);
     }
-  }, [itemWiseTax, taxPercent, setValue, index]);
+  }, [canCarryItemTax, taxPercent, setValue, index]);
 
   useEffect(() => {
     if (!Number(quantity) || !Number(rate)) {
@@ -437,13 +454,14 @@ function ExpenseItemRow({
           />
         </div>
       </TableCell>
-      {itemWiseTax && (
+      {showTaxColumn && (
         <FormField
           control={form.control}
           name={`expenseItems.${index}.taxPercent`}
           render={({ field }) => (
             <ExpenseTaxCell
               value={taxOptionValue}
+              disabled={!canCarryItemTax}
               onChange={handleTaxChange}
               taxRate={rowTaxRates}
               taxAmount={hasItemTax ? taxAmount : 0}
@@ -600,7 +618,13 @@ function ExpenseRateCell({
   );
 }
 
-function ExpenseTaxCell({ value, onChange, taxRate, taxAmount }) {
+function ExpenseTaxCell({
+  value,
+  onChange,
+  taxRate,
+  taxAmount,
+  disabled = false,
+}) {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -617,11 +641,13 @@ function ExpenseTaxCell({ value, onChange, taxRate, taxAmount }) {
           undefined
         }
       >
-        <Select value={value} onValueChange={onChange}>
+        {/* an item that cannot be taxed, shown only because another item on
+            the expense was saved with item tax, has its select disabled */}
+        <Select value={value} onValueChange={onChange} disabled={disabled}>
           <SelectTrigger
             intent="ghost"
             className={cn(
-              "flex-grow min-h-0 w-full p-3 bg-transparent rounded-none outline-none hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0",
+              "flex-grow min-h-0 w-full p-3 bg-transparent rounded-none outline-none hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0 disabled:cursor-not-allowed",
               hasTaxAmount && "pb-0",
             )}
           >

@@ -68,6 +68,7 @@ import {
 
 import { useCreateOrUpdatePartyWiseExpense } from "@/features/income-expense/queries-mutations";
 import {
+  canExpenseItemCarryTax,
   EXPENSE_LIST_LINK,
   mapBreakdownItemToFormValue,
   mapFormValueToBreakdownItem,
@@ -272,10 +273,12 @@ function CreateEditExpenseForm({
   // but it is only ever a warning, like the invoice form, the expense still
   // saves
   const showBothTaxLevelsWarning =
-    itemWiseTax &&
     taxPercent !== NO_EXPENSE_ITEM_TAX &&
     !!expenseItems?.some(
-      (item) => item?.taxPercent && item.taxPercent !== NO_EXPENSE_ITEM_TAX,
+      (item) =>
+        canExpenseItemCarryTax(item, itemWiseTax) &&
+        item?.taxPercent &&
+        item.taxPercent !== NO_EXPENSE_ITEM_TAX,
     );
   const roundOffValue = form.watch("roundOff");
   const charges = form
@@ -592,7 +595,7 @@ function CreateEditExpenseForm({
                   rate: Number(data.tax.taxPercent),
                 },
           income_expense_title_breakdown: filledItems.map((item) =>
-            mapFormValueToBreakdownItem(item, taxRate),
+            mapFormValueToBreakdownItem(item, taxRate, itemWiseTax),
           ),
         }),
       );
