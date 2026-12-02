@@ -51,7 +51,7 @@ import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
-import { cn, isCurrentBusinessArchived } from "@/utils";
+import { cn, getTransactionTaxLabel, isCurrentBusinessArchived } from "@/utils";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const COLUMN_DIVIDER_CLASSNAME =
@@ -143,6 +143,10 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
 
   const invoiceTaxPercent =
     metaDetails.tax_percent ?? expenseDetail?.details?.tax_percent ?? null;
+  const invoiceTaxLabel = getTransactionTaxLabel(
+    expenseDetail?.details,
+    `${numberFormatter(Number(invoiceTaxPercent))}%`,
+  );
   const invoiceTaxAmount =
     invoiceTaxPercent === null || invoiceTaxPercent === undefined
       ? 0
@@ -443,12 +447,15 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                     {invoiceTaxPercent !== null &&
                       invoiceTaxPercent !== undefined && (
                         <li className="flex justify-between gap-4">
-                          <BodyMd className="text-default-secondary">
-                            {t("tax")} (
-                            {numberFormatter(Number(invoiceTaxPercent))}
-                            %):
+                          {/* the rate's saved name (with its percent when
+                              the name has none), or the percent without a
+                              name; a long name truncates, in full on hover */}
+                          <BodyMd className="text-default-secondary min-w-0 truncate">
+                            <span title={invoiceTaxLabel}>
+                              {t("tax")} ({invoiceTaxLabel}):
+                            </span>
                           </BodyMd>
-                          <BodyMd className="font-medium text-default">
+                          <BodyMd className="font-medium text-default flex-shrink-0">
                             {currencyFormatter(invoiceTaxAmount)}
                           </BodyMd>
                         </li>

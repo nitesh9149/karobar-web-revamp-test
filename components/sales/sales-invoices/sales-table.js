@@ -49,6 +49,7 @@ import {
   getDueDuration,
   getShippingDetailLines,
   getTransactionStatusTransKey,
+  getTransactionTaxLabel,
   isCurrentBusinessArchived,
 } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
@@ -968,12 +969,25 @@ const SalesDialogContent = ({
                       </li>
                     )}
                     {invoiceDetails?.details.tax_percent !== null && (
-                      <li className="flex justify-between">
-                        <BodyMd className="text-default-secondary">
+                      <li className="flex justify-between gap-2">
+                        {/* the rate's saved name (with its percent when the
+                            name has none), or the percent without a name; a
+                            long name truncates, in full on hover */}
+                        <BodyMd
+                          className="text-default-secondary min-w-0 truncate"
+                          title={getTransactionTaxLabel(
+                            invoiceDetails?.details,
+                            `${Number(invoiceDetails?.details.tax_percent)}%`,
+                          )}
+                        >
                           {t("tax")} (
-                          {Number(invoiceDetails?.details.tax_percent)}%):
+                          {getTransactionTaxLabel(
+                            invoiceDetails?.details,
+                            `${Number(invoiceDetails?.details.tax_percent)}%`,
+                          )}
+                          ):
                         </BodyMd>
-                        <BodyMd className="font-medium">
+                        <BodyMd className="font-medium flex-shrink-0">
                           {currencyFormatter(taxAmount)}
                         </BodyMd>
                       </li>

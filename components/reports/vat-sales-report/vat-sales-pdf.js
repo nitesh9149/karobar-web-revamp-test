@@ -18,13 +18,28 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import { VAT_REPORT_TYPE_TITLE } from "./vat-sales-report-section";
+import {
+  VAT_REPORT_TYPE_TITLE,
+  getVatReportRowNames,
+  isVatPurchaseReport,
+} from "./vat-sales-report-section";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
+
+// an expense shows its category with its party (if any) on the next line
+function getVatReportPDFNames(report, t) {
+  const { name, partyName } = getVatReportRowNames(report, t);
+  return `${name || PDF_FALLBACK_TEXT}${partyName ? `\n${partyName}` : ""}`;
+}
 
 export const VATSalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { t, country, currencyPositionFormatter, dateFormatter } =
-    useBridgeContext();
+  const {
+    t,
+    country,
+    currencyPositionFormatter,
+    dateFormatter,
+    translateTypeWithNumber,
+  } = useBridgeContext();
   const type = pdfProps?.type;
   return (
     <Document>
@@ -58,7 +73,11 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>{t("date")}</PDFTableHead>
-              <PDFTableHead>{t("invoiceNo")}.</PDFTableHead>
+              {isVatPurchaseReport(type) ? (
+                <PDFTableHead>{t("txnType")}</PDFTableHead>
+              ) : (
+                <PDFTableHead>{t("invoiceNo")}.</PDFTableHead>
+              )}
               <PDFTableHead flexBasis="15%">{t("partyName")}</PDFTableHead>
               {country.enablePan && (
                 <PDFTableHead>{t(country.reportPanNumberTerm)}.</PDFTableHead>
@@ -74,19 +93,38 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                     ? dateFormatter(report.date, "MMM dd, yyyy")
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell charWidth={15}>
-                  {lineBreakForNonSpacedCharacter(
-                    report?.manual_number
-                      ? report?.manual_number
-                      : report?.number || PDF_FALLBACK_TEXT,
-                  )}
-                </PDFTableCell>
-                <PDFTableCell flexBasis="15%">
-                  {report?.party_name
-                    ? report.party_name
-                    : TRANSACTION_PARTY_NAME_MAP[pdfProps?.type] ||
-                      PDF_FALLBACK_TEXT}
-                </PDFTableCell>
+                {isVatPurchaseReport(type) ? (
+                  <>
+                    <PDFTableCell charWidth={15}>
+                      {lineBreakForNonSpacedCharacter(
+                        translateTypeWithNumber({
+                          type: report?.type,
+                          number: report?.number,
+                          manualNumber: report?.manual_number,
+                        }) || PDF_FALLBACK_TEXT,
+                      )}
+                    </PDFTableCell>
+                    <PDFTableCell flexBasis="15%">
+                      {getVatReportPDFNames(report, t)}
+                    </PDFTableCell>
+                  </>
+                ) : (
+                  <>
+                    <PDFTableCell charWidth={15}>
+                      {lineBreakForNonSpacedCharacter(
+                        report?.manual_number
+                          ? report?.manual_number
+                          : report?.number || PDF_FALLBACK_TEXT,
+                      )}
+                    </PDFTableCell>
+                    <PDFTableCell flexBasis="15%">
+                      {report?.party_name
+                        ? report.party_name
+                        : TRANSACTION_PARTY_NAME_MAP[pdfProps?.type] ||
+                          PDF_FALLBACK_TEXT}
+                    </PDFTableCell>
+                  </>
+                )}
                 {country.enablePan && (
                   <PDFTableCell>
                     {report?.pan_number ? report.pan_number : PDF_FALLBACK_TEXT}

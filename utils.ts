@@ -1112,6 +1112,31 @@ function truncateText(text, maxLength: number) {
   return `${value.slice(0, Math.max(maxLength - 3, 1)).trimEnd()}...`;
 }
 
+/** A percent written in text, e.g. the "13%" in "VAT 13%" or "12.5 %". */
+const PERCENT_IN_TEXT_REGEX = /\d+(\.\d+)?\s*%/;
+
+/**
+ * The text inside a transaction's bill-level "Tax (...)" label, from the name
+ * of the rate it was saved with (`details.meta.taxation.name`):
+ * - a name that already carries its percent shows alone: "VAT 13%"
+ * - a name without one is followed by the percent: "GST 13%"
+ * - a transaction saved without a name shows the percent: "13%"
+ * `percentText` is the percent as the caller formats it ("13%"); pass
+ * `maxNameLength` where the name cannot truncate with CSS (PDFs, receipts).
+ */
+function getTransactionTaxLabel(
+  details,
+  percentText: string,
+  maxNameLength?: number,
+) {
+  const taxName = details?.meta?.taxation?.name;
+  if (!taxName) return percentText;
+  const name = maxNameLength ? truncateText(taxName, maxNameLength) : taxName;
+  // checked on the name as shown, so a percent cut off by truncation is added
+  // back
+  return PERCENT_IN_TEXT_REGEX.test(name) ? name : `${name} ${percentText}`;
+}
+
 export {
   cn,
   clampDecimalInput,
@@ -1168,5 +1193,6 @@ export {
   toTaxRateOptionValue,
   parseTaxRateOptionValue,
   truncateText,
+  getTransactionTaxLabel,
 };
 export type { TaxRateEntry };

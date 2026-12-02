@@ -38,6 +38,7 @@ import {
   getShippingDetailLines,
   PRINTED_TAX_NAME_MAX_LENGTH,
   truncateText,
+  getTransactionTaxLabel,
 } from "@/utils";
 import {
   getSavedBillingItemTotals,
@@ -1361,7 +1362,13 @@ const BillingDetailSection = ({ invoiceDetails }) => {
       {invoiceDetails?.details.tax_percent !== null && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySm>
-            {t("tax")} ({Number(invoiceDetails?.details.tax_percent)}%):
+            {t("tax")} (
+            {getTransactionTaxLabel(
+              invoiceDetails?.details,
+              `${Number(invoiceDetails?.details.tax_percent)}%`,
+              PRINTED_TAX_NAME_MAX_LENGTH,
+            )}
+            ):
           </PDFBodySm>
           <PDFBodyNormal>{currencyPositionFormatter(taxAmount)}</PDFBodyNormal>
         </View>
@@ -1484,7 +1491,13 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
       {invoiceDetails?.details.tax_percent !== null && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmCompact>
-            {t("tax")} ({Number(invoiceDetails?.details.tax_percent)}%):
+            {t("tax")} (
+            {getTransactionTaxLabel(
+              invoiceDetails?.details,
+              `${Number(invoiceDetails?.details.tax_percent)}%`,
+              PRINTED_TAX_NAME_MAX_LENGTH,
+            )}
+            ):
           </PDFBodySmCompact>
           <PDFBodyNormalCompact>
             {currencyPositionFormatter(taxAmount)}
@@ -1626,7 +1639,13 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
       {invoiceDetails?.details.tax_percent !== null && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmThermal>
-            {t("tax")}({Number(invoiceDetails?.details.tax_percent)}%):
+            {t("tax")}(
+            {getTransactionTaxLabel(
+              invoiceDetails?.details,
+              `${Number(invoiceDetails?.details.tax_percent)}%`,
+              PRINTED_TAX_NAME_MAX_LENGTH,
+            )}
+            ):
           </PDFBodySmThermal>
           <PDFBodyMdThermal>
             {currencyPositionFormatter(taxAmount, {

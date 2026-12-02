@@ -430,6 +430,12 @@ function CreateEditInvoiceForm({
     remarks: transactionDetail?.note || "",
     tax: {
       taxPercent: taxDropdownValue === null ? "None" : taxDropdownValue,
+      // the name the bill-level tax was saved with picks its rate among rates
+      // at the same percent; one saved without it shows as the first rate
+      taxName:
+        editMode || hasTransactionIdxInParam
+          ? (transactionDetail?.details?.meta?.taxation?.name ?? "")
+          : "",
       taxAmount: "",
     },
     totalAmount: Number(transactionDetail?.total_amount) || "",
@@ -1343,6 +1349,17 @@ function CreateEditInvoiceForm({
               due_date: formatISO(new Date(data.dueDate)),
             }),
         },
+        // the bill-level tax rate picked; one with no name picked takes the
+        // first rate at its percent
+        taxation:
+          data.tax.taxPercent === "None"
+            ? null
+            : {
+                name:
+                  data.tax.taxName ||
+                  getTaxRateName(taxRate, data.tax.taxPercent),
+                rate: Number(data.tax.taxPercent),
+              },
         ...(shippingDetails && { shipping_details: shippingDetails }),
         billing_items: isBillingItems.length ? billingItems : [],
       }),
@@ -1464,14 +1481,23 @@ function CreateEditInvoiceForm({
     onSubmit(data);
   }
 
+  // an order whose advance covers its whole total has nothing left to fall
+  // due, so (like a fully received sale) it drops the due date; a zero total
+  // is left alone so the date still shows before any rate is entered
+  const isOrderFullyPaidInAdvance =
+    (isSalesOrder || isPurchaseOrder) &&
+    Number(watchTotalAmount) > 0 &&
+    totalAmountSum <= 0;
+
   const isShowDueDate =
-    isDueDateAlwaysShown ||
-    (editMode && !isConvertMode && transactionDetail?.due_date
-      ? true
-      : totalAmountSum > 0 &&
-        !isOnCash &&
-        !receiveChecked &&
-        transactionSettings.enableDueDateReminder);
+    !isOrderFullyPaidInAdvance &&
+    (isDueDateAlwaysShown ||
+      (editMode && !isConvertMode && transactionDetail?.due_date
+        ? true
+        : totalAmountSum > 0 &&
+          !isOnCash &&
+          !receiveChecked &&
+          transactionSettings.enableDueDateReminder));
 
   const translatedInvoiceTypeNumber = t(INVOICE_TYPE_NUMBER[type]);
 

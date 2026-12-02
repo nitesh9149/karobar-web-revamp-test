@@ -7,6 +7,7 @@ import {
   getShippingDetailLines,
   PRINTED_TAX_NAME_MAX_LENGTH,
   truncateText,
+  getTransactionTaxLabel,
 } from "@/utils";
 import { buttonVariants, ButtonWithLoader } from "./ui/button";
 import mixpanel from "@/lib/mixpanel";
@@ -815,8 +816,16 @@ export default function ThermalPrinterButton({
           "atkinson",
         );
 
+      // the bill-level tax shows the name of the rate it was saved with, and
+      // its percent when the name does not carry one; a transaction saved
+      // without a name shows the percent
+      const billTaxLabel = getTransactionTaxLabel(
+        invoiceDetails?.details,
+        `${Number(invoiceDetails?.details.tax_percent)}%`,
+        PRINTED_TAX_NAME_MAX_LENGTH,
+      );
       const taxCanvas = renderTwoColumnSeparateCanvasRightWrap(
-        `${t("tax")}(${Number(invoiceDetails?.details.tax_percent)}%):`,
+        `${t("tax")}(${billTaxLabel}):`,
         currencyPositionFormatter(taxAmount),
         printPageSize,
       );
@@ -851,10 +860,7 @@ export default function ThermalPrinterButton({
             : [],
           invoiceDetails?.details.tax_percent !== null &&
           !defaultRegex?.test(t("tax") + currencyPositionFormatter(taxAmount))
-            ? [
-                `Tax(${Number(invoiceDetails?.details.tax_percent)}%):`,
-                currencyPositionFormatter(taxAmount),
-              ]
+            ? [`Tax(${billTaxLabel}):`, currencyPositionFormatter(taxAmount)]
             : [],
         ],
       );
