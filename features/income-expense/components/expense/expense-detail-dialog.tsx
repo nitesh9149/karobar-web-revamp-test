@@ -41,6 +41,7 @@ import {
 } from "@/features/parties/constants";
 import { getPartyStatus } from "@/features/parties/utils";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
+import { readExpenseItemTaxation } from "./constants";
 
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -82,7 +83,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
 
   // an item's tax is shown by the name it was saved with; one saved with only
   // its percent shows as the first rate at that percent
-  const getTaxLabel = (taxPercent, taxName?: string | null) => {
+  const getTaxLabel = (taxPercent, taxName?: string) => {
     if (taxName) return taxName;
 
     const option = (taxRate ?? []).find(
@@ -117,13 +118,15 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
     (total, item) => ({
       totalDiscountAmount:
         total.totalDiscountAmount + Number(item?.discount_amount || 0),
-      totalTaxAmount: total.totalTaxAmount + Number(item?.tax_amount || 0),
+      totalTaxAmount:
+        total.totalTaxAmount +
+        Number(readExpenseItemTaxation(item).taxAmount || 0),
     }),
     { totalDiscountAmount: 0, totalTaxAmount: 0 },
   );
   // like the sales detail, the tax column only shows once an item is taxed
   const showTaxColumn = breakdownItems.some(
-    (item) => Number(item?.tax_amount) > 0,
+    (item) => Number(readExpenseItemTaxation(item).taxAmount) > 0,
   );
 
   const detailsMeta = expenseDetail?.details?.meta;
@@ -307,39 +310,11 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                               )}
                             </TableCell>
                             {showTaxColumn && (
-                              <TableCell className="min-w-0 text-right">
-                                {Number(item?.tax_amount) ? (
-                                  <span className="inline-flex flex-col">
-                                    {currencyFormatter(
-                                      Number(item?.tax_amount),
-                                    )}
-                                    {item?.tax_percent !== null &&
-                                      item?.tax_percent !== undefined && (
-                                        // a long rate name truncates, in full
-                                        // on hover
-                                        <BodyXs className="max-w-40 truncate">
-                                          <span
-                                            title={getTaxLabel(
-                                              item?.tax_percent,
-                                              item?.tax_code,
-                                            )}
-                                          >
-                                            (
-                                            {getTaxLabel(
-                                              item?.tax_percent,
-                                              item?.tax_code,
-                                            )}
-                                            )
-                                          </span>
-                                        </BodyXs>
-                                      )}
-                                  </span>
-                                ) : (
-                                  <span className="text-default-secondary">
-                                    {TABLE_FALLBACK_TEXT}
-                                  </span>
-                                )}
-                              </TableCell>
+                              <ExpenseItemTaxCell
+                                item={item}
+                                getTaxLabel={getTaxLabel}
+                                currencyFormatter={currencyFormatter}
+                              />
                             )}
                             <TableCell className="min-w-0 font-medium text-right">
                               {currencyFormatter(
@@ -596,6 +571,30 @@ function DetailListItem({ label, children }) {
         {children}
       </BodySm>
     </li>
+  );
+}
+
+function ExpenseItemTaxCell({ item, getTaxLabel, currencyFormatter }) {
+  const { hasTax, taxPercent, taxName, taxAmount } =
+    readExpenseItemTaxation(item);
+  const taxLabel = getTaxLabel(taxPercent, taxName);
+
+  return (
+    <TableCell className="min-w-0 text-right">
+      {Number(taxAmount) ? (
+        <span className="inline-flex flex-col">
+          {currencyFormatter(Number(taxAmount))}
+          {hasTax && (
+            // a long rate name truncates, in full on hover
+            <BodyXs className="max-w-40 truncate">
+              <span title={taxLabel}>({taxLabel})</span>
+            </BodyXs>
+          )}
+        </span>
+      ) : (
+        <span className="text-default-secondary">{TABLE_FALLBACK_TEXT}</span>
+      )}
+    </TableCell>
   );
 }
 
