@@ -41,58 +41,62 @@ export interface ExpenseItemFormValue {
   discountAmount: number | string;
   taxPercent?: string;
   // the name of the tax rate picked, which tells it apart from another rate
-  // at the same percent; saved as the item's `taxation.name`
+  // at the same percent; saved as the item's `tax_code` and `taxation.name`
   taxName?: string;
   taxAmount: number | string;
   amount: number | string;
 }
 
-/** An expense item's tax, in the same shape as a sales billing item's `meta.taxation`. */
+/**
+ * An expense item's `taxation`. Items are sent with `name` and `rate`; an item
+ * saved while it also carried `rate_with_tax` and `amount` is still read.
+ */
 export interface ExpenseItemTaxation {
   name: string;
   rate: number | string;
-  rate_with_tax: boolean;
-  amount: string;
+  rate_with_tax?: boolean;
+  amount?: string;
 }
 
 export interface ExpenseItemBreakdown {
   name?: string | null;
-  quantity?: number | null;
-  rate?: number | null;
-  discount_percent?: string | number | null;
-  discount_amount?: string | number | null;
-  taxation?: Partial<ExpenseItemTaxation> | null;
+  quantity?: number | string | null;
+  rate?: number | string | null;
   amount?: string | number | null;
-  // the flat tax fields items were saved with before `taxation`; read only,
-  // never sent
   rate_type?: ExpenseRateType | null;
   rate_with_tax?: boolean | null;
+  discount_percent?: string | number | null;
+  discount_amount?: string | number | null;
   tax_percent?: string | number | null;
   tax_amount?: string | number | null;
+  // the name of the tax rate, also sent as `taxation.name`
   tax_code?: string | null;
+  taxation?: Partial<ExpenseItemTaxation> | null;
 }
 
 /**
- * The tax a saved expense item carries. It is read from `taxation`, as on a
- * sales billing item; each value falls back to the flat field older items were
- * saved with. An item with no name shows as the first rate at its percent.
+ * The tax a saved expense item carries, read from `taxation` with each value
+ * falling back to its flat field (an item saved before `taxation` has only
+ * those). An item with no name shows as the first rate at its percent.
  */
 export function readExpenseItemTaxation(item: ExpenseItemBreakdown) {
   const taxation = item?.taxation;
-  const taxPercent = taxation?.rate ?? item?.tax_percent;
+  // `tax_percent` first: it is the tax-rate option key ("13.00") verbatim,
+  // where `taxation.rate` is a plain number (13)
+  const taxPercent = item?.tax_percent ?? taxation?.rate;
   const hasTax =
     taxPercent !== null && taxPercent !== undefined && taxPercent !== "";
   // a missing rate_with_tax means the rate is without tax
   const rateWithTax =
-    taxation?.rate_with_tax ??
     item?.rate_with_tax ??
+    taxation?.rate_with_tax ??
     item?.rate_type === EXPENSE_RATE_TYPE.with;
 
   return {
     hasTax,
     taxPercent: hasTax ? String(taxPercent) : NO_EXPENSE_ITEM_TAX,
-    taxName: hasTax ? (taxation?.name ?? item?.tax_code ?? "") : "",
-    taxAmount: hasTax ? (taxation?.amount ?? item?.tax_amount) : null,
+    taxName: hasTax ? item?.tax_code || taxation?.name || "" : "",
+    taxAmount: hasTax ? (item?.tax_amount ?? taxation?.amount) : null,
     // an untaxed item has no pricing mode, so it reads as "without tax"
     rateType:
       hasTax && rateWithTax === true
@@ -150,19 +154,19 @@ export function mapFormValueToBreakdownItem(
   // every key is always sent; an empty field goes as null so the API clears it
   return {
     name: item.name || null,
-    quantity,
-    rate,
+    quantity: quantity === null ? null : String(quantity),
+    rate: rate === null ? null : String(rate),
     amount: amount === null ? null : amount.toFixed(2),
+    rate_type: rateType,
+    rate_with_tax: rateType === EXPENSE_RATE_TYPE.with,
     discount_percent: discountPercent > 0 ? String(discountPercent) : null,
     discount_amount: discountAmount > 0 ? discountAmount.toFixed(2) : null,
-    // the item's tax travels only in `taxation`, as on a sales billing item
-    taxation: hasTax
-      ? {
-          name: taxName,
-          rate: Number(item.taxPercent),
-          rate_with_tax: rateType === EXPENSE_RATE_TYPE.with,
-          amount: (Number(item.taxAmount) || 0).toFixed(2),
-        }
-      : null,
+    // sent verbatim: it is a tax-rate option key ("13.00"), not a plain number
+    tax_percent: hasTax ? item.taxPercent : null,
+    tax_amount: hasTax ? (Number(item.taxAmount) || 0).toFixed(2) : null,
+    // the name of the tax rate picked, which tells it apart from another rate
+    // at the same percent
+    tax_code: hasTax ? taxName : null,
+    taxation: hasTax ? { name: taxName, rate: Number(item.taxPercent) } : null,
   };
 }
