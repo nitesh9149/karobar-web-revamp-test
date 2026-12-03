@@ -43,7 +43,19 @@ import {
 } from "@/utils";
 import React, { useEffect, useState } from "react";
 import { useFieldArray } from "react-hook-form";
-import { getBillingItemTotals } from "@/components/sales/invoice-form-utils";
+import {
+  getBillingItemDiscountBase,
+  getBillingItemTotals,
+} from "@/components/sales/invoice-form-utils";
+import { RateBreakdownHoverCard } from "@/components/sales/rate-breakdown-hover-card";
+import {
+  getBillingItemPriceBreakdown,
+  hasSubtotalBreakdown,
+  type PriceBreakdown,
+  PriceBreakdownHoverCard,
+  SubtotalPriceBreakdownHoverCard,
+  sumPriceBreakdowns,
+} from "@/components/sales/price-breakdown-hover-card";
 import {
   canExpenseItemCarryTax,
   EMPTY_EXPENSE_ITEM,
@@ -80,6 +92,37 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
     }),
     { subtotal: 0, totalTaxAmount: 0, totalDiscountAmount: 0 },
   );
+
+  // the subtotal's breakdown is every item's breakdown added up, each item
+  // read the way it is billed (an untaxed item has no pricing mode, like the
+  // row), like the invoice table; it is offered once a discount or a tax
+  // makes the subtotal differ from the items' worth
+  const summedBreakdown =
+    subtotal > 0
+      ? sumPriceBreakdowns(
+          (expenseItems ?? []).map((item) => {
+            const isTaxed =
+              canExpenseItemCarryTax(item, itemWiseTax) &&
+              !!item?.taxPercent &&
+              item.taxPercent !== NO_EXPENSE_ITEM_TAX;
+            return getBillingItemPriceBreakdown({
+              rate: item?.rate,
+              quantity: item?.quantity,
+              discountAmount: item?.discountAmount,
+              taxPercent: isTaxed ? item.taxPercent : NO_EXPENSE_ITEM_TAX,
+              rateType: isTaxed
+                ? (item?.rateType ?? EXPENSE_RATE_TYPE.without)
+                : EXPENSE_RATE_TYPE.without,
+              taxAmount: item?.taxAmount,
+              amount: item?.amount,
+            });
+          }),
+        )
+      : null;
+  const subtotalBreakdown =
+    summedBreakdown && hasSubtotalBreakdown(summedBreakdown)
+      ? summedBreakdown
+      : null;
 
   const addItemButton = (
     <Button
@@ -148,9 +191,16 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
               colSpan={3}
               className="py-0 border-l bg-secondary border-border"
             >
-              <BodySm className="font-medium text-default">
-                {t("subTotal")}
-              </BodySm>
+              <div className="flex items-center gap-1">
+                <BodySm className="font-medium text-default">
+                  {t("subTotal")}
+                </BodySm>
+                {subtotalBreakdown && (
+                  <SubtotalPriceBreakdownHoverCard
+                    breakdown={subtotalBreakdown}
+                  />
+                )}
+              </div>
             </TableCell>
             {showTaxColumn && (
               <TableCell className="py-0 bg-secondary">
@@ -223,6 +273,29 @@ function ExpenseItemRow({
   const rateType = hasItemTax
     ? (expenseItems[index]?.rateType ?? EXPENSE_RATE_TYPE.without)
     : EXPENSE_RATE_TYPE.without;
+  // the tax the item is worked out with: none for an item that cannot carry
+  // item tax, so the amount matches what is saved
+  const billedTaxPercent = hasItemTax ? taxPercent : NO_EXPENSE_ITEM_TAX;
+  // the rate's name as the breakdowns label the tax, like the invoice table
+  const taxLabel =
+    findTaxRate(rowTaxRates, taxPercent, taxName)?.name ||
+    taxName ||
+    `${Number(taxPercent)}%`;
+  // a rate that carries its tax is broken down into the base rate it holds
+  const showRateBreakdown =
+    hasItemTax && rateType === EXPENSE_RATE_TYPE.with && Number(rate) > 0;
+  // a taxed item's amount is broken down into its discount and tax
+  const amount = expenseItems[index]?.amount;
+  const showPriceBreakdown = hasItemTax && Number(amount) > 0;
+  // what the item's discount percent is taken of: rate × quantity, before tax
+  // when the rate carries it, like the invoice table and the mobile app
+  const getDiscountBase = () =>
+    getBillingItemDiscountBase({
+      rate,
+      quantity,
+      taxPercent: billedTaxPercent,
+      rateType,
+    });
 
   // an item that cannot be taxed (item-wise tax off and not saved with item
   // tax) bills untaxed; an item saved with item tax keeps it, editable
@@ -239,11 +312,16 @@ function ExpenseItemRow({
       return;
     }
 
-    const normalAmount = Number(quantity) * Number(rate);
+    const discountBase = getBillingItemDiscountBase({
+      rate,
+      quantity,
+      taxPercent: billedTaxPercent,
+      rateType,
+    });
 
     const appliedDiscountAmount = isDiscountAmountFocused
       ? discountAmount
-      : (normalAmount * Number(discountPercent || 0)) / 100;
+      : (discountBase * Number(discountPercent || 0)) / 100;
 
     if (!isDiscountAmountFocused) {
       setValue(
@@ -256,7 +334,7 @@ function ExpenseItemRow({
       rate,
       quantity,
       discountAmount: appliedDiscountAmount,
-      taxPercent: hasItemTax ? taxPercent : NO_EXPENSE_ITEM_TAX,
+      taxPercent: billedTaxPercent,
       rateType,
     });
 
@@ -271,8 +349,7 @@ function ExpenseItemRow({
     rateType,
     discountPercent,
     discountAmount,
-    taxPercent,
-    hasItemTax,
+    billedTaxPercent,
     isDiscountAmountFocused,
     setValue,
     index,
@@ -339,7 +416,9 @@ function ExpenseItemRow({
   }
 
   return (
-    <TableRow className="border-none">
+    // group/row lets the rate and amount breakdown icons appear while any part
+    // of the row is hovered or being edited
+    <TableRow className="group/row border-none">
       <TableCell className="relative w-[2%] h-14 min-w-0 p-0 border border-l-0 md:min-w-0 border-border text-16">
         <div className="flex items-center justify-center">{index + 1}</div>
       </TableCell>
@@ -353,7 +432,9 @@ function ExpenseItemRow({
               value={field.value}
               onChange={field.onChange}
               placeholder="enterItemName"
-              className="w-full h-full p-3 border-0 rounded-none outline-none focus:ring-1 focus:ring-offset-0"
+              // the minimum width keeps the name readable, like the invoice
+              // table's item picker; a narrow screen scrolls the table instead
+              className="w-full h-full p-3 border-0 rounded-none outline-none focus:ring-1 focus:ring-offset-0 min-w-[12rem] xl:min-w-[14rem] 2xl:min-w-[16rem]"
             />
           </TableCell>
         )}
@@ -386,6 +467,9 @@ function ExpenseItemRow({
             value={field.value}
             showRateType={hasItemTax}
             rateType={rateType}
+            rateBreakdown={
+              showRateBreakdown ? { quantity, taxPercent, taxLabel } : null
+            }
             onRateTypeChange={handleRateTypeChange}
             onChange={(value) => {
               setIsDiscountAmountFocused(false);
@@ -412,9 +496,8 @@ function ExpenseItemRow({
                   setIsDiscountAmountFocused(true);
                   const discountValue = Number(value) < 100 ? value : 100;
                   field.onChange(discountValue);
-                  const totalAmount = Number(quantity) * Number(rate);
                   const calculatedDiscountAmount =
-                    (Number(discountValue) / 100) * totalAmount;
+                    (Number(discountValue) / 100) * getDiscountBase();
                   setValue(
                     `expenseItems.${index}.discountAmount`,
                     Number(calculatedDiscountAmount.toFixed(2)) || "",
@@ -432,15 +515,15 @@ function ExpenseItemRow({
                 value={field.value}
                 onChange={(value) => {
                   setIsDiscountAmountFocused(true);
-                  const totalAmount = Number(quantity) * Number(rate);
-                  if (!totalAmount) return;
+                  const discountBase = getDiscountBase();
+                  if (!discountBase) return;
 
                   const calculatedDiscountPercent = Number(
-                    ((Number(value) * 100) / totalAmount).toFixed(2),
+                    ((Number(value) * 100) / discountBase).toFixed(2),
                   );
                   if (calculatedDiscountPercent >= 100) {
                     setValue(`expenseItems.${index}.discountPercent`, 100);
-                    field.onChange(Number(totalAmount.toFixed(2)));
+                    field.onChange(Number(discountBase.toFixed(2)));
                   } else {
                     setValue(
                       `expenseItems.${index}.discountPercent`,
@@ -475,6 +558,22 @@ function ExpenseItemRow({
         render={({ field }) => (
           <ExpenseAmountCell
             value={field.value}
+            // a fully discounted item is worth nothing, so its amount reads as
+            // locked, like the invoice table
+            disabled={Number(discountPercent) === 100}
+            priceBreakdown={
+              showPriceBreakdown
+                ? getBillingItemPriceBreakdown({
+                    rate,
+                    quantity,
+                    discountAmount: expenseItems[index]?.discountAmount,
+                    taxPercent,
+                    rateType,
+                    taxAmount: expenseItems[index]?.taxAmount,
+                    amount,
+                  })
+                : null
+            }
             onDeleteClick={() => {
               remove(index);
             }}
@@ -548,7 +647,9 @@ function ExpenseNumericCell({
       <Input
         value={String(value).replace(".", decimalSeparator)}
         onChange={handleChange}
-        className={inputClassName}
+        // the minimum width keeps the quantity readable; a narrow screen
+        // scrolls the table instead
+        className={cn(inputClassName, "min-w-[7rem]")}
         {...props}
       />
     </TableCell>
@@ -561,16 +662,34 @@ function ExpenseRateCell({
   showRateType,
   rateType,
   onRateTypeChange,
+  // the base rate a rate carrying its tax holds, shown in a hover card
+  rateBreakdown = null as {
+    quantity: number | string;
+    taxPercent: number | string;
+    taxLabel: string;
+  } | null,
 }) {
   const { t } = useTranslation();
   const { handleChange, decimalSeparator } = useNumericInputHandler({
     onChange,
   });
   const { startIcon, endIcon } = useCurrencyAffixes();
+  // the right edge holds the currency suffix and the breakdown icon, so the
+  // value keeps clear of both
+  const hasRightCluster = !!endIcon || !!rateBreakdown;
+  const rightPadding = endIcon
+    ? rateBreakdown
+      ? "pr-16"
+      : "pr-10"
+    : rateBreakdown
+      ? "pr-10"
+      : "";
 
   return (
     <TableCell className="relative p-0 h-14 border-border border w-[10%] text-16">
-      <div className="flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
+      {/* the minimum width leaves the value room beside the currency and the
+          breakdown icon, like the invoice table */}
+      <div className="flex flex-col min-w-[10.5rem] h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
         <div className="relative flex-grow min-h-0">
           {startIcon && (
             <span className="absolute inset-y-0 flex items-center pointer-events-none text-default left-3">
@@ -584,13 +703,24 @@ function ExpenseRateCell({
               inputClassName,
               "py-0 bg-transparent hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0 active:bg-transparent",
               startIcon && "pl-10",
-              endIcon && "pr-10",
+              rightPadding,
             )}
           />
-          {endIcon && (
-            <span className="absolute inset-y-0 flex items-center pointer-events-none text-default right-2">
-              {endIcon}
-            </span>
+          {hasRightCluster && (
+            <div className="absolute inset-y-0 flex items-center gap-1 pointer-events-none right-2">
+              {endIcon && <span className="text-default">{endIcon}</span>}
+              {rateBreakdown && (
+                <RateBreakdownHoverCard
+                  rate={value}
+                  quantity={rateBreakdown.quantity}
+                  taxPercent={rateBreakdown.taxPercent}
+                  taxLabel={rateBreakdown.taxLabel}
+                  // shown only while the row is hovered or being edited, and
+                  // kept while its card is open
+                  className="opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 data-[state=open]:opacity-100"
+                />
+              )}
+            </div>
           )}
         </div>
         {/* a taxed item's rate says whether it already includes its tax */}
@@ -634,7 +764,7 @@ function ExpenseTaxCell({
     <TableCell className="relative p-0 h-14 border-border border w-[10%]  text-16">
       {/* capped so a long rate name truncates instead of widening the column */}
       <div
-        className="flex flex-col h-full max-w-40 overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus"
+        className="flex flex-col h-full min-w-28 max-w-40 overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus"
         title={
           (value !== NO_EXPENSE_ITEM_TAX &&
             parseTaxRateOptionValue(value).taxName) ||
@@ -685,7 +815,9 @@ function ExpenseDiscountCell({ name, value, onChange }) {
 
   if (name === "discountPercent") {
     return (
-      <div className="relative mr-[1px] border-r border-border w-[40%] ">
+      // fixed widths like the invoice table, so the amount beside it keeps its
+      // room and a narrow screen scrolls the table instead
+      <div className="relative flex-shrink-0 w-[5rem] mr-[1px] border-r border-border">
         <Input
           className={cn(inputClassName, "pr-[25px]")}
           value={String(value).replace(".", decimalSeparator)}
@@ -697,7 +829,9 @@ function ExpenseDiscountCell({ name, value, onChange }) {
   }
 
   return (
-    <div className="relative w-[60%]">
+    // fills the rest of the discount cell, never narrower than the currency
+    // and a value need
+    <div className="relative flex-1 min-w-[9rem]">
       <span className="absolute inset-y-0 flex items-center left-3">
         {startIcon}
       </span>
@@ -719,30 +853,71 @@ function ExpenseDiscountCell({ name, value, onChange }) {
   );
 }
 
-function ExpenseAmountCell({ value, onDeleteClick }) {
+function ExpenseAmountCell({
+  value,
+  onDeleteClick,
+  // what a taxed item's amount is made up of, shown in a hover card
+  priceBreakdown = null as PriceBreakdown | null,
+  // a locked amount fades its value and currency; the breakdown icon and the
+  // delete button stay usable, so they keep full strength
+  disabled = false,
+}) {
   const { t } = useTranslation();
   const { startIcon, endIcon } = useCurrencyAffixes();
   const decimalSeparator = useDecimalSeparator();
 
   return (
     <TableCell className="p-0 border h-14 border-border border-x-0 text-16 ">
-      <div className="flex items-center h-full px-2 overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus ">
+      {/* the minimum width leaves the value room beside the currency, the
+          breakdown icon and the delete button, like the invoice table */}
+      <div
+        className={cn(
+          "flex items-center min-w-[11.5rem] h-full px-2 overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus",
+          disabled && "hover:bg-background focus-within:ring-0",
+        )}
+      >
         {startIcon && (
-          <span className="flex items-center pointer-events-none text-default">
+          <span
+            className={cn(
+              "flex items-center pointer-events-none text-default",
+              disabled && "opacity-60",
+            )}
+          >
             {startIcon}
           </span>
         )}
+        {/* the amount is always worked out, never typed, so it is read only
+            either way; the shared input's disabled state would paint the
+            cell grey, which the invoice table's locked amount is not */}
         <Input
           readOnly
+          tabIndex={disabled ? -1 : undefined}
+          aria-disabled={disabled || undefined}
           value={String(value).replace(".", decimalSeparator)}
           className={cn(
             inputClassName,
-            "w-full px-2 bg-transparent hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0 active:bg-transparent",
+            "w-full min-w-0 px-2 bg-transparent hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0 active:bg-transparent",
+            disabled && "opacity-60 cursor-not-allowed",
           )}
         />
         {endIcon && (
-          <span className="flex items-center pointer-events-none text-default">
+          <span
+            className={cn(
+              "flex items-center pointer-events-none text-default",
+              disabled && "opacity-60",
+            )}
+          >
             {endIcon}
+          </span>
+        )}
+        {priceBreakdown && (
+          <span className="flex items-center pl-2">
+            <PriceBreakdownHoverCard
+              breakdown={priceBreakdown}
+              // shown only while the row is hovered or being edited, and kept
+              // while its card is open
+              className="opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 data-[state=open]:opacity-100"
+            />
           </span>
         )}
         <span
