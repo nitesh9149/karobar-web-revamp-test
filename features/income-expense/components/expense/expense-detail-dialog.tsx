@@ -125,8 +125,9 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
     { totalDiscountAmount: 0, totalTaxAmount: 0 },
   );
   // like the sales detail, the tax column only shows once an item is taxed
+  // an item taxed at 0% still shows its tax, so the column shows for it too
   const showTaxColumn = breakdownItems.some(
-    (item) => Number(readExpenseItemTaxation(item).taxAmount) > 0,
+    (item) => readExpenseItemTaxation(item).hasTax,
   );
 
   const detailsMeta = expenseDetail?.details?.meta;
@@ -588,15 +589,15 @@ function ExpenseItemTaxCell({ item, getTaxLabel, currencyFormatter }) {
 
   return (
     <TableCell className="min-w-0 text-right">
-      {Number(taxAmount) ? (
+      {/* an item taxed at 0% still shows its tax, as 0, so it reads as
+          taxed at 0% rather than untaxed */}
+      {hasTax ? (
         <span className="inline-flex flex-col">
-          {currencyFormatter(Number(taxAmount))}
-          {hasTax && (
-            // a long rate name truncates, in full on hover
-            <BodyXs className="max-w-40 truncate">
-              <span title={taxLabel}>({taxLabel})</span>
-            </BodyXs>
-          )}
+          {currencyFormatter(Number(taxAmount) || 0)}
+          {/* a long rate name truncates, in full on hover */}
+          <BodyXs className="max-w-40 truncate">
+            <span title={taxLabel}>({taxLabel})</span>
+          </BodyXs>
         </span>
       ) : (
         <span className="text-default-secondary">{TABLE_FALLBACK_TEXT}</span>

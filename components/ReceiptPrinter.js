@@ -642,6 +642,7 @@ export default function ThermalPrinterButton({
         const {
           discountAmount,
           discountPercent,
+          hasTax,
           taxAmount,
           taxLabel,
           amount: itemTotal,
@@ -655,10 +656,10 @@ export default function ThermalPrinterButton({
           discountAmount > 0
             ? numberFormatter(decimalFormatter(discountAmount))
             : "";
-        const taxValue =
-          taxAmount > 0
-            ? numberFormatter(decimalFormatter(Number(taxAmount.toFixed(2))))
-            : "";
+        // an item taxed at 0% still prints its tax line, as 0
+        const taxValue = hasTax
+          ? numberFormatter(decimalFormatter(Number(taxAmount.toFixed(2))))
+          : "";
 
         const modifiedItem = {
           name: item.item_name,
@@ -716,7 +717,7 @@ export default function ThermalPrinterButton({
               ),
             );
 
-          taxAmount > 0 &&
+          hasTax &&
             encoder.line(
               pad(
                 `Tax${modifiedItem.taxLabel}: ${modifiedItem.tax}`,

@@ -106,7 +106,9 @@ const BillingItemCard = ({ item, remove, update, index }) => {
           {currencyFormatter(item?.discountAmount)}
         </BodySm>
       )}
-      {hasItemTax && Number(item?.taxAmount) > 0 && (
+      {/* an item taxed at 0% still shows its tax line, as 0, so it reads as
+          taxed at 0% rather than untaxed */}
+      {hasItemTax && (
         // a long rate name truncates, in full on hover; the amount stays whole
         <BodySm className="flex max-w-full gap-1">
           <span className="truncate" title={taxLabel}>

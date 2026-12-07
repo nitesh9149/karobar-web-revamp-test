@@ -626,7 +626,8 @@ const SalesDialogContent = ({
   const billingItemRows = (invoiceDetails?.items ?? []).map(
     getSavedBillingItemTotals,
   );
-  const showTaxColumn = billingItemRows.some(({ taxAmount }) => taxAmount > 0);
+  // an item taxed at 0% still shows its tax, so the column shows for it too
+  const showTaxColumn = billingItemRows.some(({ hasTax }) => hasTax);
   // the per row discount and tax are summed up under their columns
   const showBillingItemsSubTotal = showDiscountColumn || showTaxColumn;
   const billingItemsSubTotal = sumSavedBillingItemTotals(billingItemRows);
@@ -800,6 +801,7 @@ const SalesDialogContent = ({
                         const {
                           discountAmount: itemDiscountAmount,
                           discountPercent,
+                          hasTax: hasItemTax,
                           taxAmount: itemTaxAmount,
                           taxLabel,
                           amount: itemTotal,
@@ -843,7 +845,7 @@ const SalesDialogContent = ({
                             )}
                             {showTaxColumn && (
                               <TableCell className="border-r border-soft text-right">
-                                {itemTaxAmount > 0 ? (
+                                {hasItemTax ? (
                                   <>
                                     <p className="text-nowrap">
                                       {currencyFormatter(itemTaxAmount)}
