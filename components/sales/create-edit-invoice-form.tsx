@@ -108,6 +108,7 @@ import {
   getFirstErrorMessage,
   getSavedTaxedItemIdxs,
   readItemTaxation,
+  toItemTaxPercent,
   toItemTaxationMeta,
 } from "./invoice-form-utils";
 import {
@@ -1250,15 +1251,16 @@ function CreateEditInvoiceForm({
         discountAmount,
         secondaryUnit,
       } = billingItem;
-      // with item-wise tax off only a row saved with item tax sends tax fields
+      // with item-wise tax off only a row saved with item tax sends tax fields.
+      // Any rate picked is sent, a 0% one too (the form schema hands it over
+      // as the number 0), so the item is saved as taxed at 0%; only "None" is
+      // untaxed
       const hasItemTax =
         canBillingRowCarryItemTax(
           billingItem,
           inventorySettings?.itemWiseTax,
           savedTaxedItemIdxs,
-        ) &&
-        taxPercent !== NO_ITEM_TAX &&
-        !!taxPercent;
+        ) && toItemTaxPercent(taxPercent) !== NO_ITEM_TAX;
       // the name of the tax rate picked on the row: rates can repeat while
       // names are unique, so the row's name picks the rate at its percent; a
       // row with no name (billed before names were kept) takes the first rate

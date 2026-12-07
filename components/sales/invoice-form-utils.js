@@ -275,6 +275,9 @@ export function getSavedBillingItemTotals(item) {
   return {
     discountAmount,
     discountPercent,
+    // whether the item was saved with a tax rate, a 0% one too: its tax is
+    // shown (as 0) so it reads as taxed at 0%, not as untaxed
+    hasTax: taxPercent !== NO_ITEM_TAX,
     taxAmount,
     taxLabel:
       taxName || `${taxPercent === NO_ITEM_TAX ? 0 : Number(taxPercent) || 0}%`,

@@ -498,7 +498,8 @@ const InvoiceTable = ({
   const showDiscountColumn =
     !hideAmounts && billingItemRows.some((row) => row.discountAmount > 0);
   const showTaxColumn =
-    !hideAmounts && billingItemRows.some((row) => row.taxAmount > 0);
+    // an item taxed at 0% still shows its tax, so the column shows for it too
+    !hideAmounts && billingItemRows.some((row) => row.hasTax);
   // the per row discount and tax are summed up under their columns
   const showSubTotalRow = showDiscountColumn || showTaxColumn;
   const subTotal = sumSavedBillingItemTotals(billingItemRows);
@@ -570,6 +571,7 @@ const InvoiceTable = ({
         const {
           discountAmount,
           discountPercent,
+          hasTax,
           taxAmount,
           taxLabel,
           amount: itemTotal,
@@ -629,7 +631,7 @@ const InvoiceTable = ({
             )}
             {showTaxColumn && (
               <PDFInvoiceTableCell textAlign="right">
-                {taxAmount > 0 ? (
+                {hasTax ? (
                   <>
                     {currencyPositionFormatter(taxAmount)}
                     {"\n"}
@@ -705,7 +707,8 @@ const InvoiceTableCompact = ({
   const showDiscountColumn =
     !hideAmounts && billingItemRows.some((row) => row.discountAmount > 0);
   const showTaxColumn =
-    !hideAmounts && billingItemRows.some((row) => row.taxAmount > 0);
+    // an item taxed at 0% still shows its tax, so the column shows for it too
+    !hideAmounts && billingItemRows.some((row) => row.hasTax);
   // the per row discount and tax are summed up under their columns
   const showSubTotalRow = showDiscountColumn || showTaxColumn;
   const subTotal = sumSavedBillingItemTotals(billingItemRows);
@@ -759,6 +762,7 @@ const InvoiceTableCompact = ({
         const {
           discountAmount,
           discountPercent,
+          hasTax,
           taxAmount,
           taxLabel,
           amount: itemTotal,
@@ -820,7 +824,7 @@ const InvoiceTableCompact = ({
             )}
             {showTaxColumn && (
               <PDFInvoiceTableCellCompact textAlign="right">
-                {taxAmount > 0 ? (
+                {hasTax ? (
                   <>
                     {currencyPositionFormatter(taxAmount)}
                     {"\n"}
@@ -919,6 +923,7 @@ const InvoiceTableThermal = ({
         const {
           discountAmount,
           discountPercent,
+          hasTax,
           taxAmount,
           taxLabel,
           amount: itemTotal,
@@ -931,7 +936,8 @@ const InvoiceTableThermal = ({
             )}%):`,
             value: numberFormatter(decimalFormatter(discountAmount)),
           },
-          taxAmount > 0 && {
+          // an item taxed at 0% still prints its tax line
+          hasTax && {
             label: `${t("tax")}(${truncateText(taxLabel, PRINTED_TAX_NAME_MAX_LENGTH)}):`,
             value: numberFormatter(
               decimalFormatter(Number(taxAmount.toFixed(2))),
