@@ -12,6 +12,7 @@ import {
   verifyConnectIps,
   verifyCoupon,
   verifyEsewa,
+  verifyFlutterwave,
   verifyFonepayQr,
   verifyKhalti,
   verifyTazapay,
@@ -139,6 +140,18 @@ function useVerifyTazapay({ onSuccess, onError }) {
   });
 }
 
+function useVerifyFlutterwave({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: verifyFlutterwave,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
 function useVerifyConnectIps({ onSuccess, onError }) {
   return useMutation({
     mutationFn: verifyConnectIps,
@@ -201,6 +214,7 @@ export {
   useOffers,
   useProPlan,
   useVerifyTazapay,
+  useVerifyFlutterwave,
   useVerifyConnectIps,
   useTrialPackage,
   useVerifyFonepayQr,

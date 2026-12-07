@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(git config core.autocrlf)",
+      "PowerShell(npx prettier --check --end-of-line auto middleware.ts \"pages/payment-process/[method].js\" features/subscription/services.js features/subscription/queries-mutations.js features/subscription/components/extend-plan-card.js config/region/payment-method.ts config/region/countries.ts)"
+    ]
+  }
+}

@@ -86,6 +86,14 @@ async function verifyTazapay(payload) {
   return response.data;
 }
 
+async function verifyFlutterwave(payload) {
+  const response = await authAxios.post(
+    `/subscription/payments/${payload.paymentIdx}/verify-flutterwave/`,
+    { transaction_id: payload.transactionId, tx_ref: payload.txRef },
+  );
+  return response.data;
+}
+
 async function verifyConnectIps(payload) {
   const response = await authAxios.post(
     `/subscription/payments/verify-connect-ips/`,
@@ -135,6 +143,7 @@ export {
   getOffers,
   getProPlan,
   verifyTazapay,
+  verifyFlutterwave,
   verifyConnectIps,
   getTrialPackage,
   verifyFonepayQr,

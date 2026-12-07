@@ -318,6 +318,10 @@ function SubscriptionDialogContent({
     availablePaymentMethods.length === 1 &&
     availablePaymentMethods[0] === "tazapay";
 
+  const hasFlutterwaveOnly =
+    availablePaymentMethods.length === 1 &&
+    availablePaymentMethods[0] === "flutterwave";
+
   const hasQrOnly =
     availablePaymentMethods.length === 1 &&
     availablePaymentMethods[0] === "qr-payment";
@@ -338,7 +342,11 @@ function SubscriptionDialogContent({
 
     defaultValues: {
       code: "",
-      paymentMode: hasTazapayOnly ? "tazapay" : "esewa",
+      paymentMode: hasTazapayOnly
+        ? "tazapay"
+        : hasFlutterwaveOnly
+          ? "flutterwave"
+          : "esewa",
       duration: proPlan?.plans[0]?.idx,
     },
   });
@@ -442,6 +450,8 @@ function SubscriptionDialogContent({
         form.submit();
       } else if (data.payment_method === "tazapay") {
         window.open(data.tazapay_data?.url, "_self");
+      } else if (data.payment_method === "flutterwave") {
+        window.open(data.flutterwave_data?.link, "_self");
       } else if (data?.payment_method === "connect_ips") {
         const path = process.env.NEXT_PUBLIC_CONNECT_IPS_PAYMENT_PATH;
         const form = document.createElement("form");
@@ -773,6 +783,13 @@ function SubscriptionDialogContent({
                       <SafeBadge />
                       <BodySm>{t("safeAndSecurePaymentVia")}</BodySm>
                       <TazapayFull />
+                    </div>
+                  )}
+                  {hasFlutterwaveOnly && (
+                    <div className="flex items-center gap-1">
+                      <SafeBadge />
+                      <BodySm>{t("safeAndSecurePaymentVia")}</BodySm>
+                      <BodySm className="font-semibold">Flutterwave</BodySm>
                     </div>
                   )}
                   {hasQrOnly && (
@@ -1459,6 +1476,10 @@ function usePaymentTypes() {
       image: (
         <Image src="/img/tazapay.png" width="24" height="24" alt="tazapay" />
       ),
+    },
+    {
+      label: "Flutterwave",
+      value: "flutterwave",
     },
     {
       label: t("qrPayment"),

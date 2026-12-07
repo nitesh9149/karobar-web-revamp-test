@@ -244,7 +244,7 @@ const countries = {
     phoneNumberValidationRegex: /^\d{10}$/,
     whatsAppNumber: "",
     enablePan: false,
-    availablePaymentMethods: [PaymentMethodEnum.Tazapay],
+    availablePaymentMethods: [PaymentMethodEnum.Flutterwave],
     enableBusinessLocation: false,
     amountLength: 10,
     showHSCode: false,

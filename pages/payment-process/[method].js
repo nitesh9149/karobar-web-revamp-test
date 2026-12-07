@@ -3,6 +3,7 @@ import { Page } from "@/components/ui/page";
 import {
   useVerifyConnectIps,
   useVerifyEsewa,
+  useVerifyFlutterwave,
   useVerifyKhalti,
   useVerifyTazapay,
 } from "@/features/subscription/queries-mutations";
@@ -47,6 +48,7 @@ function PaymentProcessPage() {
       {method === "khalti" ||
       method === "esewa" ||
       method === "tazapay" ||
+      method === "flutterwave" ||
       method === "connect-ips" ? (
         <PaymentProcess />
       ) : (
@@ -122,6 +124,24 @@ const PaymentProcess = () => {
     },
   });
 
+  const verifyFlutterwaveMutation = useVerifyFlutterwave({
+    onSuccess: (flutterwaveData) => {
+      const data = {
+        subscription_expiry: flutterwaveData?.subscription_expiry,
+        package: flutterwaveData?.package,
+        subscription: flutterwaveData?.subscription,
+        package_detail: {
+          platform: flutterwaveData?.platform,
+        },
+      };
+
+      updateUserInfo(data);
+      setTimeout(() => {
+        router.push("/");
+      }, 3000);
+    },
+  });
+
   const verifyConnectIpsMutation = useVerifyConnectIps({
     onSuccess: (connectIpsData) => {
       const data = {
@@ -154,6 +174,16 @@ const PaymentProcess = () => {
   // for Tazapay
   const paymentIdxTazapay = searchParamsObj.payment_idx;
 
+  // for Flutterwave: read from router.query rather than searchParamsObj, which
+  // mis-parses the first query param when the whole asPath is handed to
+  // URLSearchParams
+  const flutterwavePaymentIdx = router?.query?.payment_idx;
+  const flutterwaveTxRef = router?.query?.tx_ref;
+  const flutterwaveTransactionId = router?.query?.transaction_id;
+  const flutterwaveStatus = router?.query?.status;
+  const isFlutterwavePaymentAborted =
+    flutterwaveStatus === "cancelled" || flutterwaveStatus === "failed";
+
   // for Connect Ips
   const TXNID = router?.query?.TXNID;
 
@@ -166,9 +196,11 @@ const PaymentProcess = () => {
       ? verifyConnectIpsMutation
       : method === "tazapay"
         ? verifyTazapayMutation
-        : method === "khalti"
-          ? verifyKhaltiMutation
-          : verifyEsewaMutation;
+        : method === "flutterwave"
+          ? verifyFlutterwaveMutation
+          : method === "khalti"
+            ? verifyKhaltiMutation
+            : verifyEsewaMutation;
 
   const { mutate, isSuccess, isError, error } = mutation;
 
@@ -185,6 +217,16 @@ const PaymentProcess = () => {
       mutate({ pidx: paymentId, purchaseOrderId: purchaseOrderId });
     } else if (method === "tazapay" && paymentIdxTazapay) {
       mutate({ paymentIdx: paymentIdxTazapay });
+    } else if (
+      method === "flutterwave" &&
+      flutterwavePaymentIdx &&
+      !isFlutterwavePaymentAborted
+    ) {
+      mutate({
+        paymentIdx: flutterwavePaymentIdx,
+        txRef: flutterwaveTxRef,
+        transactionId: flutterwaveTransactionId,
+      });
     } else if (method === "connect-ips" && TXNID) {
       mutate({ txnid: TXNID });
     } else {
@@ -197,6 +239,10 @@ const PaymentProcess = () => {
     mutate,
     purchaseOrderId,
     paymentIdxTazapay,
+    flutterwavePaymentIdx,
+    flutterwaveTxRef,
+    flutterwaveTransactionId,
+    isFlutterwavePaymentAborted,
     TXNID,
   ]);
 
