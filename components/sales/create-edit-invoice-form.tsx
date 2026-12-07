@@ -3005,7 +3005,7 @@ const INVOICE_TYPE_NUMBER: Record<string, string> = {
 const INVOICE_TYPE_DATE: Record<string, string> = {
   sale: "invoiceDate",
   "sale-return": "returnDate",
-  estimate: "voucherDate",
+  estimate: "date",
   purchase: "billDate",
   "purchase-return": "returnDate",
   "payment-in": "voucherDate",
