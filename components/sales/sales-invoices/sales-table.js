@@ -8,6 +8,7 @@ import {
   PdfIcon,
   PrintIcon,
   SalesIcon,
+  SalesOrderIcon,
   ShoppingCartIcon,
   SmallPurchaseIcon,
   TrashIcon,
@@ -530,8 +531,6 @@ const SalesDialogContent = ({
 
   const deletePermissionKey = isSaleGroup ? "delete_sale" : "delete_purchase";
 
-  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
-
   const isPermissionCreateSaleOrPurchase =
     useStaffPermissionCheck(createPermissionKey);
 
@@ -559,11 +558,17 @@ const SalesDialogContent = ({
         ? `/purchase-order/convert-to-purchase/${idx}`
         : null;
 
+  // A quotation converts into a sale, or into a sales order while orders are
+  // switched on; either way it stops being a quotation.
+  const canConvertQuotationToSalesOrder =
+    isQuotation && isSalesPurchaseOrderEnabled;
+
   // A sale/purchase can be duplicated and converted into its counterpart; a
-  // delivery note or order can be duplicated and converted (see above).
+  // delivery note or order can be duplicated and converted (see above); a
+  // quotation can be duplicated and converted into a sale or sales order.
   const showMoreActions =
     isPermissionCreateSaleOrPurchase &&
-    (isSaleOrPurchase || Boolean(convertDocumentLink));
+    (isSaleOrPurchase || isQuotation || Boolean(convertDocumentLink));
 
   const { data: paymentMethods } = usePaymentAccounts();
   const accountDetail = paymentMethods?.find(
@@ -621,7 +626,8 @@ const SalesDialogContent = ({
   const billingItemRows = (invoiceDetails?.items ?? []).map(
     getSavedBillingItemTotals,
   );
-  const showTaxColumn = billingItemRows.some(({ taxAmount }) => taxAmount > 0);
+  // an item taxed at 0% still shows its tax, so the column shows for it too
+  const showTaxColumn = billingItemRows.some(({ hasTax }) => hasTax);
   // the per row discount and tax are summed up under their columns
   const showBillingItemsSubTotal = showDiscountColumn || showTaxColumn;
   const billingItemsSubTotal = sumSavedBillingItemTotals(billingItemRows);
@@ -795,6 +801,7 @@ const SalesDialogContent = ({
                         const {
                           discountAmount: itemDiscountAmount,
                           discountPercent,
+                          hasTax: hasItemTax,
                           taxAmount: itemTaxAmount,
                           taxLabel,
                           amount: itemTotal,
@@ -838,7 +845,7 @@ const SalesDialogContent = ({
                             )}
                             {showTaxColumn && (
                               <TableCell className="border-r border-soft text-right">
-                                {itemTaxAmount > 0 ? (
+                                {hasItemTax ? (
                                   <>
                                     <p className="text-nowrap">
                                       {currencyFormatter(itemTaxAmount)}
@@ -1062,30 +1069,8 @@ const SalesDialogContent = ({
           </div>
           {!isCurrentBusinessArchived() && (
             <DialogFooterBordered
-              className={
-                (isQuotation && isPermissionCreateSale) || showMoreActions
-                  ? "justify-between"
-                  : "justify-end"
-              }
+              className={showMoreActions ? "justify-between" : "justify-end"}
             >
-              {isQuotation && isPermissionCreateSale && (
-                <ButtonLink
-                  size="2"
-                  intent="ghost"
-                  className="min-w-[10rem] whitespace-nowrap"
-                  iconStart={AutoRenewIcon}
-                  href={`/quotations/convert-to-sale/${idx}`}
-                  onClick={() => {
-                    mixpanel.trackViewTransactionAction({
-                      type,
-                      convert: true,
-                    });
-                  }}
-                >
-                  {t("convertToSale")}
-                </ButtonLink>
-              )}
-
               {showMoreActions && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1099,6 +1084,38 @@ const SalesDialogContent = ({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" side="top">
+                    {isQuotation && (
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          mixpanel.trackViewTransactionAction({
+                            type,
+                            convert: true,
+                          });
+                          router.push(`/quotations/convert-to-sale/${idx}`);
+                        }}
+                      >
+                        <DropdownMenuIcon>
+                          <SalesIcon />
+                        </DropdownMenuIcon>
+                        {t("convertToSale")}
+                      </DropdownMenuItem>
+                    )}
+
+                    {canConvertQuotationToSalesOrder && (
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          router.push(
+                            `/quotations/convert-to-sales-order/${idx}`,
+                          )
+                        }
+                      >
+                        <DropdownMenuIcon>
+                          <SalesOrderIcon />
+                        </DropdownMenuIcon>
+                        {t("convertToSalesOrder")}
+                      </DropdownMenuItem>
+                    )}
+
                     {convertDocumentLink && (
                       <DropdownMenuItem
                         onSelect={() => router.push(convertDocumentLink)}
@@ -1192,29 +1209,6 @@ const SalesDialogContent = ({
                       </IconButton>
                     </TooltipTrigger>
                     <TooltipContent title="editInvoice" />
-                  </Tooltip>
-                )}
-
-                {isPermissionCreateSale && isQuotation && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <IconButton
-                        label="Duplicate Transaction"
-                        intent="neutralOutline"
-                        className="bg-transparent"
-                        onClick={() => {
-                          router.push({
-                            pathname: `${INVOICE_TYPE_LINK[type]}/create`,
-                            query: {
-                              transaction: invoiceDetails.idx,
-                            },
-                          });
-                        }}
-                      >
-                        <FileCopyIcon />
-                      </IconButton>
-                    </TooltipTrigger>
-                    <TooltipContent title="duplicateTransaction" />
                   </Tooltip>
                 )}
 
