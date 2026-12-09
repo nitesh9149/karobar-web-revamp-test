@@ -9,6 +9,7 @@ import {
   getProPlan,
   getTestimonials,
   getTrialPackage,
+  verifyBkash,
   verifyConnectIps,
   verifyCoupon,
   verifyEsewa,
@@ -152,6 +153,18 @@ function useVerifyFlutterwave({ onSuccess, onError }) {
   });
 }
 
+function useVerifyBkash({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: verifyBkash,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
 function useVerifyConnectIps({ onSuccess, onError }) {
   return useMutation({
     mutationFn: verifyConnectIps,
@@ -215,6 +228,7 @@ export {
   useProPlan,
   useVerifyTazapay,
   useVerifyFlutterwave,
+  useVerifyBkash,
   useVerifyConnectIps,
   useTrialPackage,
   useVerifyFonepayQr,

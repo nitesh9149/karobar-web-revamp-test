@@ -94,6 +94,16 @@ async function verifyFlutterwave(payload) {
   return response.data;
 }
 
+// payment_id is the paymentID bKash appends to its redirect; the backend
+// queries bKash for the real status rather than trusting the redirect's
+async function verifyBkash(payload) {
+  const response = await authAxios.post(
+    `/subscription/payments/verify-bkash/`,
+    { payment_id: payload.paymentId },
+  );
+  return response.data;
+}
+
 async function verifyConnectIps(payload) {
   const response = await authAxios.post(
     `/subscription/payments/verify-connect-ips/`,
@@ -144,6 +154,7 @@ export {
   getProPlan,
   verifyTazapay,
   verifyFlutterwave,
+  verifyBkash,
   verifyConnectIps,
   getTrialPackage,
   verifyFonepayQr,

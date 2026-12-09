@@ -342,11 +342,9 @@ function SubscriptionDialogContent({
 
     defaultValues: {
       code: "",
-      paymentMode: hasTazapayOnly
-        ? "tazapay"
-        : hasFlutterwaveOnly
-          ? "flutterwave"
-          : "esewa",
+      // preselect the country's first method so "Buy now" never submits one
+      // the country doesn't offer
+      paymentMode: availablePaymentMethods[0] ?? "esewa",
       duration: proPlan?.plans[0]?.idx,
     },
   });
@@ -452,6 +450,8 @@ function SubscriptionDialogContent({
         window.open(data.tazapay_data?.url, "_self");
       } else if (data.payment_method === "flutterwave") {
         window.open(data.flutterwave_data?.link, "_self");
+      } else if (data.payment_method === "bkash") {
+        window.open(data.bkash_data?.link, "_self");
       } else if (data?.payment_method === "connect_ips") {
         const path = process.env.NEXT_PUBLIC_CONNECT_IPS_PAYMENT_PATH;
         const form = document.createElement("form");
@@ -1480,6 +1480,13 @@ function usePaymentTypes() {
     {
       label: "Flutterwave",
       value: "flutterwave",
+    },
+    {
+      label: "bKash",
+      value: "bkash",
+      image: (
+        <Image src="/img/bikas-logo.png" width="54" height="24" alt="bkash" />
+      ),
     },
     {
       label: t("qrPayment"),

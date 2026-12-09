@@ -214,7 +214,7 @@ const countries = {
     whatsAppNumber: "+8801805115449",
     enablePan: true,
     panNumberLength: 13,
-    availablePaymentMethods: [PaymentMethodEnum.Qr],
+    availablePaymentMethods: [PaymentMethodEnum.Bkash, PaymentMethodEnum.Qr],
     enableBusinessLocation: true,
     amountLength: 10,
     showHSCode: false,

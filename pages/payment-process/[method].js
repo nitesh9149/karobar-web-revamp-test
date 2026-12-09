@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Page } from "@/components/ui/page";
 import {
+  useVerifyBkash,
   useVerifyConnectIps,
   useVerifyEsewa,
   useVerifyFlutterwave,
@@ -49,6 +50,7 @@ function PaymentProcessPage() {
       method === "esewa" ||
       method === "tazapay" ||
       method === "flutterwave" ||
+      method === "bkash" ||
       method === "connect-ips" ? (
         <PaymentProcess />
       ) : (
@@ -142,6 +144,24 @@ const PaymentProcess = () => {
     },
   });
 
+  const verifyBkashMutation = useVerifyBkash({
+    onSuccess: (bkashData) => {
+      const data = {
+        subscription_expiry: bkashData?.subscription_expiry,
+        package: bkashData?.package,
+        subscription: bkashData?.subscription,
+        package_detail: {
+          platform: bkashData?.platform,
+        },
+      };
+
+      updateUserInfo(data);
+      setTimeout(() => {
+        router.push("/");
+      }, 3000);
+    },
+  });
+
   const verifyConnectIpsMutation = useVerifyConnectIps({
     onSuccess: (connectIpsData) => {
       const data = {
@@ -184,6 +204,13 @@ const PaymentProcess = () => {
   const isFlutterwavePaymentAborted =
     flutterwaveStatus === "cancelled" || flutterwaveStatus === "failed";
 
+  // for bKash: the redirect appends paymentID and status
+  // (success | failure | cancel)
+  const bkashPaymentId = router?.query?.paymentID;
+  const bkashStatus = router?.query?.status;
+  const isBkashPaymentAborted =
+    Boolean(bkashStatus) && bkashStatus !== "success";
+
   // for Connect Ips
   const TXNID = router?.query?.TXNID;
 
@@ -198,9 +225,11 @@ const PaymentProcess = () => {
         ? verifyTazapayMutation
         : method === "flutterwave"
           ? verifyFlutterwaveMutation
-          : method === "khalti"
-            ? verifyKhaltiMutation
-            : verifyEsewaMutation;
+          : method === "bkash"
+            ? verifyBkashMutation
+            : method === "khalti"
+              ? verifyKhaltiMutation
+              : verifyEsewaMutation;
 
   const { mutate, isSuccess, isError, error } = mutation;
 
@@ -227,6 +256,8 @@ const PaymentProcess = () => {
         txRef: flutterwaveTxRef,
         transactionId: flutterwaveTransactionId,
       });
+    } else if (method === "bkash" && bkashPaymentId && !isBkashPaymentAborted) {
+      mutate({ paymentId: bkashPaymentId });
     } else if (method === "connect-ips" && TXNID) {
       mutate({ txnid: TXNID });
     } else {
@@ -243,6 +274,8 @@ const PaymentProcess = () => {
     flutterwaveTxRef,
     flutterwaveTransactionId,
     isFlutterwavePaymentAborted,
+    bkashPaymentId,
+    isBkashPaymentAborted,
     TXNID,
   ]);
 

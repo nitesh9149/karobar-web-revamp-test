@@ -6,6 +6,7 @@ enum PaymentMethodEnum {
   Qr = "qr-payment",
   ConnectIps = "connect_ips",
   FonepayQr = "fonepay_dynamic_qr",
+  Bkash = "bkash",
 }
 
 export default PaymentMethodEnum;
