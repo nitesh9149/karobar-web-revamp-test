@@ -399,9 +399,13 @@ function SubscriptionDialogContent({
   }
 
   const createPaymentMutation = useCreatePayment({
+    // Gateway redirects use location.assign, not window.open(url, "_self"):
+    // ad blockers hook window.open and drop calls that don't come straight
+    // from a click (this one runs after the create-payment request), while
+    // location can't be overridden by page scripts
     onSuccess: (data) => {
       if (data.payment_method === "khalti") {
-        window.open(data.khalti_data?.payment_url, "_self");
+        window.location.assign(data.khalti_data?.payment_url);
       } else if (data.payment_method === "esewa") {
         const origin = window.location.origin;
         const totalAmount = price;
@@ -447,11 +451,11 @@ function SubscriptionDialogContent({
         document.body.appendChild(form);
         form.submit();
       } else if (data.payment_method === "tazapay") {
-        window.open(data.tazapay_data?.url, "_self");
+        window.location.assign(data.tazapay_data?.url);
       } else if (data.payment_method === "flutterwave") {
-        window.open(data.flutterwave_data?.link, "_self");
+        window.location.assign(data.flutterwave_data?.link);
       } else if (data.payment_method === "bkash") {
-        window.open(data.bkash_data?.link, "_self");
+        window.location.assign(data.bkash_data?.link);
       } else if (data?.payment_method === "connect_ips") {
         const path = process.env.NEXT_PUBLIC_CONNECT_IPS_PAYMENT_PATH;
         const form = document.createElement("form");
